@@ -1,0 +1,1521 @@
+{
+ "version": 1,
+ "sampleRate": 48000,
+ "slots": [
+  "KICK",
+  "SNARE",
+  "CLAP",
+  "RIM",
+  "TOM_L",
+  "TOM_M",
+  "TOM_H",
+  "CONGA_L",
+  "CONGA_H",
+  "BONGO",
+  "CH",
+  "OH",
+  "RIDE",
+  "CRASH",
+  "SHAKER"
+ ],
+ "kits": [
+  {
+   "id": "studio",
+   "name": "STUDIO",
+   "kind": "acoustic",
+   "credit": "Virtuosity Drums (Versilian Studios, CC0)",
+   "semis": {
+    "TOM_M": -4.0,
+    "TOM_H": 1.0
+   },
+   "labels": {},
+   "slots": {
+    "KICK": [
+     [
+      "studio/KICK_v1_r1.flac",
+      "studio/KICK_v1_r2.flac",
+      "studio/KICK_v1_r3.flac"
+     ],
+     [
+      "studio/KICK_v2_r1.flac",
+      "studio/KICK_v2_r2.flac",
+      "studio/KICK_v2_r3.flac"
+     ],
+     [
+      "studio/KICK_v3_r1.flac",
+      "studio/KICK_v3_r2.flac",
+      "studio/KICK_v3_r3.flac"
+     ],
+     [
+      "studio/KICK_v4_r1.flac",
+      "studio/KICK_v4_r2.flac",
+      "studio/KICK_v4_r3.flac"
+     ]
+    ],
+    "SNARE": [
+     [
+      "studio/SNARE_v1_r1.flac",
+      "studio/SNARE_v1_r2.flac"
+     ],
+     [
+      "studio/SNARE_v2_r1.flac",
+      "studio/SNARE_v2_r2.flac"
+     ],
+     [
+      "studio/SNARE_v3_r1.flac",
+      "studio/SNARE_v3_r2.flac"
+     ],
+     [
+      "studio/SNARE_v4_r1.flac",
+      "studio/SNARE_v4_r2.flac"
+     ],
+     [
+      "studio/SNARE_v5_r1.flac",
+      "studio/SNARE_v5_r2.flac"
+     ],
+     [
+      "studio/SNARE_v6_r1.flac",
+      "studio/SNARE_v6_r2.flac"
+     ],
+     [
+      "studio/SNARE_v7_r1.flac"
+     ]
+    ],
+    "CLAP": [
+     [
+      "studio/CLAP_v1_r1.flac"
+     ],
+     [
+      "studio/CLAP_v2_r1.flac"
+     ],
+     [
+      "studio/CLAP_v3_r1.flac"
+     ],
+     [
+      "studio/CLAP_v4_r1.flac"
+     ],
+     [
+      "studio/CLAP_v5_r1.flac"
+     ]
+    ],
+    "RIM": [
+     [
+      "studio/RIM_v1_r1.flac"
+     ],
+     [
+      "studio/RIM_v2_r1.flac"
+     ],
+     [
+      "studio/RIM_v3_r1.flac"
+     ],
+     [
+      "studio/RIM_v4_r1.flac"
+     ]
+    ],
+    "TOM_L": [
+     [
+      "studio/TOM_L_v1_r1.flac",
+      "studio/TOM_L_v1_r2.flac"
+     ],
+     [
+      "studio/TOM_L_v2_r1.flac",
+      "studio/TOM_L_v2_r2.flac"
+     ],
+     [
+      "studio/TOM_L_v3_r1.flac",
+      "studio/TOM_L_v3_r2.flac"
+     ],
+     [
+      "studio/TOM_L_v4_r1.flac",
+      "studio/TOM_L_v4_r2.flac"
+     ],
+     [
+      "studio/TOM_L_v5_r1.flac"
+     ]
+    ],
+    "TOM_M": [
+     [
+      "studio/TOM_M_v1_r1.flac",
+      "studio/TOM_M_v1_r2.flac"
+     ],
+     [
+      "studio/TOM_M_v2_r1.flac",
+      "studio/TOM_M_v2_r2.flac"
+     ],
+     [
+      "studio/TOM_M_v3_r1.flac",
+      "studio/TOM_M_v3_r2.flac"
+     ],
+     [
+      "studio/TOM_M_v4_r1.flac",
+      "studio/TOM_M_v4_r2.flac"
+     ],
+     [
+      "studio/TOM_M_v5_r1.flac"
+     ]
+    ],
+    "TOM_H": [
+     [
+      "studio/TOM_H_v1_r1.flac",
+      "studio/TOM_H_v1_r2.flac"
+     ],
+     [
+      "studio/TOM_H_v2_r1.flac",
+      "studio/TOM_H_v2_r2.flac"
+     ],
+     [
+      "studio/TOM_H_v3_r1.flac",
+      "studio/TOM_H_v3_r2.flac"
+     ],
+     [
+      "studio/TOM_H_v4_r1.flac",
+      "studio/TOM_H_v4_r2.flac"
+     ],
+     [
+      "studio/TOM_H_v5_r1.flac"
+     ]
+    ],
+    "CONGA_L": [
+     [
+      "studio/CONGA_L_v1_r1.flac",
+      "studio/CONGA_L_v1_r2.flac",
+      "studio/CONGA_L_v1_r3.flac",
+      "studio/CONGA_L_v1_r4.flac",
+      "studio/CONGA_L_v1_r5.flac",
+      "studio/CONGA_L_v1_r6.flac",
+      "studio/CONGA_L_v1_r7.flac",
+      "studio/CONGA_L_v1_r8.flac"
+     ],
+     [
+      "studio/CONGA_L_v2_r1.flac",
+      "studio/CONGA_L_v2_r2.flac",
+      "studio/CONGA_L_v2_r3.flac",
+      "studio/CONGA_L_v2_r4.flac",
+      "studio/CONGA_L_v2_r5.flac",
+      "studio/CONGA_L_v2_r6.flac",
+      "studio/CONGA_L_v2_r7.flac",
+      "studio/CONGA_L_v2_r8.flac"
+     ]
+    ],
+    "CONGA_H": [
+     [
+      "studio/CONGA_H_v1_r1.flac",
+      "studio/CONGA_H_v1_r2.flac",
+      "studio/CONGA_H_v1_r3.flac",
+      "studio/CONGA_H_v1_r4.flac",
+      "studio/CONGA_H_v1_r5.flac",
+      "studio/CONGA_H_v1_r6.flac",
+      "studio/CONGA_H_v1_r7.flac",
+      "studio/CONGA_H_v1_r8.flac"
+     ],
+     [
+      "studio/CONGA_H_v2_r1.flac",
+      "studio/CONGA_H_v2_r2.flac",
+      "studio/CONGA_H_v2_r3.flac",
+      "studio/CONGA_H_v2_r4.flac",
+      "studio/CONGA_H_v2_r5.flac",
+      "studio/CONGA_H_v2_r6.flac",
+      "studio/CONGA_H_v2_r7.flac",
+      "studio/CONGA_H_v2_r8.flac"
+     ]
+    ],
+    "BONGO": [
+     [
+      "studio/BONGO_v1_r1.flac",
+      "studio/BONGO_v1_r2.flac",
+      "studio/BONGO_v1_r3.flac",
+      "studio/BONGO_v1_r4.flac",
+      "studio/BONGO_v1_r5.flac",
+      "studio/BONGO_v1_r6.flac",
+      "studio/BONGO_v1_r7.flac",
+      "studio/BONGO_v1_r8.flac"
+     ],
+     [
+      "studio/BONGO_v2_r1.flac",
+      "studio/BONGO_v2_r2.flac",
+      "studio/BONGO_v2_r3.flac",
+      "studio/BONGO_v2_r4.flac",
+      "studio/BONGO_v2_r5.flac",
+      "studio/BONGO_v2_r6.flac",
+      "studio/BONGO_v2_r7.flac",
+      "studio/BONGO_v2_r8.flac"
+     ]
+    ],
+    "CH": [
+     [
+      "studio/CH_v1_r1.flac",
+      "studio/CH_v1_r2.flac",
+      "studio/CH_v1_r3.flac"
+     ],
+     [
+      "studio/CH_v2_r1.flac",
+      "studio/CH_v2_r2.flac",
+      "studio/CH_v2_r3.flac"
+     ],
+     [
+      "studio/CH_v3_r1.flac",
+      "studio/CH_v3_r2.flac",
+      "studio/CH_v3_r3.flac"
+     ],
+     [
+      "studio/CH_v4_r1.flac",
+      "studio/CH_v4_r2.flac",
+      "studio/CH_v4_r3.flac"
+     ]
+    ],
+    "OH": [
+     [
+      "studio/OH_v1_r1.flac",
+      "studio/OH_v1_r2.flac"
+     ],
+     [
+      "studio/OH_v2_r1.flac",
+      "studio/OH_v2_r2.flac"
+     ],
+     [
+      "studio/OH_v3_r1.flac",
+      "studio/OH_v3_r2.flac"
+     ],
+     [
+      "studio/OH_v4_r1.flac",
+      "studio/OH_v4_r2.flac"
+     ]
+    ],
+    "RIDE": [
+     [
+      "studio/RIDE_v1_r1.flac",
+      "studio/RIDE_v1_r2.flac",
+      "studio/RIDE_v1_r3.flac"
+     ],
+     [
+      "studio/RIDE_v2_r1.flac",
+      "studio/RIDE_v2_r2.flac",
+      "studio/RIDE_v2_r3.flac"
+     ],
+     [
+      "studio/RIDE_v3_r1.flac",
+      "studio/RIDE_v3_r2.flac",
+      "studio/RIDE_v3_r3.flac"
+     ]
+    ],
+    "CRASH": [
+     [
+      "studio/CRASH_v1_r1.flac",
+      "studio/CRASH_v1_r2.flac",
+      "studio/CRASH_v1_r3.flac"
+     ],
+     [
+      "studio/CRASH_v2_r1.flac",
+      "studio/CRASH_v2_r2.flac",
+      "studio/CRASH_v2_r3.flac"
+     ],
+     [
+      "studio/CRASH_v3_r1.flac",
+      "studio/CRASH_v3_r2.flac",
+      "studio/CRASH_v3_r3.flac"
+     ]
+    ],
+    "SHAKER": [
+     [
+      "studio/SHAKER_v1_r1.flac",
+      "studio/SHAKER_v1_r2.flac",
+      "studio/SHAKER_v1_r3.flac",
+      "studio/SHAKER_v1_r4.flac",
+      "studio/SHAKER_v1_r5.flac",
+      "studio/SHAKER_v1_r6.flac",
+      "studio/SHAKER_v1_r7.flac"
+     ],
+     [
+      "studio/SHAKER_v2_r1.flac",
+      "studio/SHAKER_v2_r2.flac",
+      "studio/SHAKER_v2_r3.flac",
+      "studio/SHAKER_v2_r4.flac",
+      "studio/SHAKER_v2_r5.flac",
+      "studio/SHAKER_v2_r6.flac",
+      "studio/SHAKER_v2_r7.flac"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "blackpearl",
+   "name": "BLACK PEARL",
+   "kind": "acoustic",
+   "credit": "AVL Drumkits \u2013 Black Pearl (Glen MacArthur, CC BY-SA 4.0)",
+   "semis": {},
+   "labels": {},
+   "slots": {
+    "KICK": [
+     [
+      "blackpearl/KICK_v1_r1.flac"
+     ],
+     [
+      "blackpearl/KICK_v2_r1.flac"
+     ],
+     [
+      "blackpearl/KICK_v3_r1.flac"
+     ],
+     [
+      "blackpearl/KICK_v4_r1.flac"
+     ],
+     [
+      "blackpearl/KICK_v5_r1.flac"
+     ]
+    ],
+    "SNARE": [
+     [
+      "blackpearl/SNARE_v1_r1.flac"
+     ],
+     [
+      "blackpearl/SNARE_v2_r1.flac"
+     ],
+     [
+      "blackpearl/SNARE_v3_r1.flac"
+     ],
+     [
+      "blackpearl/SNARE_v4_r1.flac"
+     ],
+     [
+      "blackpearl/SNARE_v5_r1.flac"
+     ]
+    ],
+    "CLAP": [
+     [
+      "blackpearl/CLAP_v1_r1.flac"
+     ],
+     [
+      "blackpearl/CLAP_v2_r1.flac"
+     ],
+     [
+      "blackpearl/CLAP_v3_r1.flac"
+     ],
+     [
+      "blackpearl/CLAP_v4_r1.flac"
+     ],
+     [
+      "blackpearl/CLAP_v5_r1.flac"
+     ]
+    ],
+    "RIM": [
+     [
+      "blackpearl/RIM_v1_r1.flac"
+     ],
+     [
+      "blackpearl/RIM_v2_r1.flac"
+     ],
+     [
+      "blackpearl/RIM_v3_r1.flac"
+     ],
+     [
+      "blackpearl/RIM_v4_r1.flac"
+     ],
+     [
+      "blackpearl/RIM_v5_r1.flac"
+     ]
+    ],
+    "TOM_L": [
+     [
+      "blackpearl/TOM_L_v1_r1.flac"
+     ],
+     [
+      "blackpearl/TOM_L_v2_r1.flac"
+     ],
+     [
+      "blackpearl/TOM_L_v3_r1.flac"
+     ],
+     [
+      "blackpearl/TOM_L_v4_r1.flac"
+     ],
+     [
+      "blackpearl/TOM_L_v5_r1.flac"
+     ]
+    ],
+    "TOM_M": [
+     [
+      "blackpearl/TOM_M_v1_r1.flac"
+     ],
+     [
+      "blackpearl/TOM_M_v2_r1.flac"
+     ],
+     [
+      "blackpearl/TOM_M_v3_r1.flac"
+     ],
+     [
+      "blackpearl/TOM_M_v4_r1.flac"
+     ],
+     [
+      "blackpearl/TOM_M_v5_r1.flac"
+     ]
+    ],
+    "TOM_H": [
+     [
+      "blackpearl/TOM_H_v1_r1.flac"
+     ],
+     [
+      "blackpearl/TOM_H_v2_r1.flac"
+     ],
+     [
+      "blackpearl/TOM_H_v3_r1.flac"
+     ],
+     [
+      "blackpearl/TOM_H_v4_r1.flac"
+     ],
+     [
+      "blackpearl/TOM_H_v5_r1.flac"
+     ]
+    ],
+    "CONGA_L": [
+     [
+      "blackpearl/CONGA_L_v1_r1.flac",
+      "blackpearl/CONGA_L_v1_r2.flac",
+      "blackpearl/CONGA_L_v1_r3.flac",
+      "blackpearl/CONGA_L_v1_r4.flac",
+      "blackpearl/CONGA_L_v1_r5.flac",
+      "blackpearl/CONGA_L_v1_r6.flac",
+      "blackpearl/CONGA_L_v1_r7.flac",
+      "blackpearl/CONGA_L_v1_r8.flac"
+     ],
+     [
+      "blackpearl/CONGA_L_v2_r1.flac",
+      "blackpearl/CONGA_L_v2_r2.flac",
+      "blackpearl/CONGA_L_v2_r3.flac",
+      "blackpearl/CONGA_L_v2_r4.flac",
+      "blackpearl/CONGA_L_v2_r5.flac",
+      "blackpearl/CONGA_L_v2_r6.flac",
+      "blackpearl/CONGA_L_v2_r7.flac",
+      "blackpearl/CONGA_L_v2_r8.flac"
+     ]
+    ],
+    "CONGA_H": [
+     [
+      "blackpearl/CONGA_H_v1_r1.flac",
+      "blackpearl/CONGA_H_v1_r2.flac",
+      "blackpearl/CONGA_H_v1_r3.flac",
+      "blackpearl/CONGA_H_v1_r4.flac",
+      "blackpearl/CONGA_H_v1_r5.flac",
+      "blackpearl/CONGA_H_v1_r6.flac",
+      "blackpearl/CONGA_H_v1_r7.flac",
+      "blackpearl/CONGA_H_v1_r8.flac"
+     ],
+     [
+      "blackpearl/CONGA_H_v2_r1.flac",
+      "blackpearl/CONGA_H_v2_r2.flac",
+      "blackpearl/CONGA_H_v2_r3.flac",
+      "blackpearl/CONGA_H_v2_r4.flac",
+      "blackpearl/CONGA_H_v2_r5.flac",
+      "blackpearl/CONGA_H_v2_r6.flac",
+      "blackpearl/CONGA_H_v2_r7.flac",
+      "blackpearl/CONGA_H_v2_r8.flac"
+     ]
+    ],
+    "BONGO": [
+     [
+      "blackpearl/BONGO_v1_r1.flac",
+      "blackpearl/BONGO_v1_r2.flac",
+      "blackpearl/BONGO_v1_r3.flac",
+      "blackpearl/BONGO_v1_r4.flac",
+      "blackpearl/BONGO_v1_r5.flac",
+      "blackpearl/BONGO_v1_r6.flac",
+      "blackpearl/BONGO_v1_r7.flac",
+      "blackpearl/BONGO_v1_r8.flac"
+     ],
+     [
+      "blackpearl/BONGO_v2_r1.flac",
+      "blackpearl/BONGO_v2_r2.flac",
+      "blackpearl/BONGO_v2_r3.flac",
+      "blackpearl/BONGO_v2_r4.flac",
+      "blackpearl/BONGO_v2_r5.flac",
+      "blackpearl/BONGO_v2_r6.flac",
+      "blackpearl/BONGO_v2_r7.flac",
+      "blackpearl/BONGO_v2_r8.flac"
+     ]
+    ],
+    "CH": [
+     [
+      "blackpearl/CH_v1_r1.flac"
+     ],
+     [
+      "blackpearl/CH_v2_r1.flac"
+     ],
+     [
+      "blackpearl/CH_v3_r1.flac"
+     ],
+     [
+      "blackpearl/CH_v4_r1.flac"
+     ],
+     [
+      "blackpearl/CH_v5_r1.flac"
+     ]
+    ],
+    "OH": [
+     [
+      "blackpearl/OH_v1_r1.flac"
+     ],
+     [
+      "blackpearl/OH_v2_r1.flac"
+     ],
+     [
+      "blackpearl/OH_v3_r1.flac"
+     ],
+     [
+      "blackpearl/OH_v4_r1.flac"
+     ],
+     [
+      "blackpearl/OH_v5_r1.flac"
+     ]
+    ],
+    "RIDE": [
+     [
+      "blackpearl/RIDE_v1_r1.flac"
+     ],
+     [
+      "blackpearl/RIDE_v2_r1.flac"
+     ],
+     [
+      "blackpearl/RIDE_v3_r1.flac"
+     ],
+     [
+      "blackpearl/RIDE_v4_r1.flac"
+     ],
+     [
+      "blackpearl/RIDE_v5_r1.flac"
+     ]
+    ],
+    "CRASH": [
+     [
+      "blackpearl/CRASH_v1_r1.flac"
+     ],
+     [
+      "blackpearl/CRASH_v2_r1.flac"
+     ],
+     [
+      "blackpearl/CRASH_v3_r1.flac"
+     ],
+     [
+      "blackpearl/CRASH_v4_r1.flac"
+     ],
+     [
+      "blackpearl/CRASH_v5_r1.flac"
+     ]
+    ],
+    "SHAKER": [
+     [
+      "blackpearl/SHAKER_v1_r1.flac"
+     ],
+     [
+      "blackpearl/SHAKER_v2_r1.flac"
+     ],
+     [
+      "blackpearl/SHAKER_v3_r1.flac"
+     ],
+     [
+      "blackpearl/SHAKER_v4_r1.flac"
+     ],
+     [
+      "blackpearl/SHAKER_v5_r1.flac"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "redzep",
+   "name": "RED ZEP",
+   "kind": "acoustic",
+   "credit": "AVL Drumkits \u2013 Red Zeppelin (Glen MacArthur, CC-BY-SA 4.0)",
+   "semis": {},
+   "labels": {},
+   "slots": {
+    "KICK": [
+     [
+      "redzep/KICK_v1_r1.flac"
+     ],
+     [
+      "redzep/KICK_v2_r1.flac"
+     ],
+     [
+      "redzep/KICK_v3_r1.flac"
+     ],
+     [
+      "redzep/KICK_v4_r1.flac"
+     ],
+     [
+      "redzep/KICK_v5_r1.flac"
+     ]
+    ],
+    "SNARE": [
+     [
+      "redzep/SNARE_v1_r1.flac"
+     ],
+     [
+      "redzep/SNARE_v2_r1.flac"
+     ],
+     [
+      "redzep/SNARE_v3_r1.flac"
+     ],
+     [
+      "redzep/SNARE_v4_r1.flac"
+     ],
+     [
+      "redzep/SNARE_v5_r1.flac"
+     ]
+    ],
+    "CLAP": [
+     [
+      "redzep/CLAP_v1_r1.flac"
+     ],
+     [
+      "redzep/CLAP_v2_r1.flac"
+     ],
+     [
+      "redzep/CLAP_v3_r1.flac"
+     ],
+     [
+      "redzep/CLAP_v4_r1.flac"
+     ],
+     [
+      "redzep/CLAP_v5_r1.flac"
+     ]
+    ],
+    "RIM": [
+     [
+      "redzep/RIM_v1_r1.flac"
+     ],
+     [
+      "redzep/RIM_v2_r1.flac"
+     ],
+     [
+      "redzep/RIM_v3_r1.flac"
+     ],
+     [
+      "redzep/RIM_v4_r1.flac"
+     ],
+     [
+      "redzep/RIM_v5_r1.flac"
+     ]
+    ],
+    "TOM_L": [
+     [
+      "redzep/TOM_L_v1_r1.flac"
+     ],
+     [
+      "redzep/TOM_L_v2_r1.flac"
+     ],
+     [
+      "redzep/TOM_L_v3_r1.flac"
+     ],
+     [
+      "redzep/TOM_L_v4_r1.flac"
+     ],
+     [
+      "redzep/TOM_L_v5_r1.flac"
+     ]
+    ],
+    "TOM_M": [
+     [
+      "redzep/TOM_M_v1_r1.flac"
+     ],
+     [
+      "redzep/TOM_M_v2_r1.flac"
+     ],
+     [
+      "redzep/TOM_M_v3_r1.flac"
+     ],
+     [
+      "redzep/TOM_M_v4_r1.flac"
+     ],
+     [
+      "redzep/TOM_M_v5_r1.flac"
+     ]
+    ],
+    "TOM_H": [
+     [
+      "redzep/TOM_H_v1_r1.flac"
+     ],
+     [
+      "redzep/TOM_H_v2_r1.flac"
+     ],
+     [
+      "redzep/TOM_H_v3_r1.flac"
+     ],
+     [
+      "redzep/TOM_H_v4_r1.flac"
+     ],
+     [
+      "redzep/TOM_H_v5_r1.flac"
+     ]
+    ],
+    "CONGA_L": [
+     [
+      "redzep/CONGA_L_v1_r1.flac",
+      "redzep/CONGA_L_v1_r2.flac",
+      "redzep/CONGA_L_v1_r3.flac",
+      "redzep/CONGA_L_v1_r4.flac",
+      "redzep/CONGA_L_v1_r5.flac",
+      "redzep/CONGA_L_v1_r6.flac",
+      "redzep/CONGA_L_v1_r7.flac",
+      "redzep/CONGA_L_v1_r8.flac"
+     ],
+     [
+      "redzep/CONGA_L_v2_r1.flac",
+      "redzep/CONGA_L_v2_r2.flac",
+      "redzep/CONGA_L_v2_r3.flac",
+      "redzep/CONGA_L_v2_r4.flac",
+      "redzep/CONGA_L_v2_r5.flac",
+      "redzep/CONGA_L_v2_r6.flac",
+      "redzep/CONGA_L_v2_r7.flac",
+      "redzep/CONGA_L_v2_r8.flac"
+     ]
+    ],
+    "CONGA_H": [
+     [
+      "redzep/CONGA_H_v1_r1.flac",
+      "redzep/CONGA_H_v1_r2.flac",
+      "redzep/CONGA_H_v1_r3.flac",
+      "redzep/CONGA_H_v1_r4.flac",
+      "redzep/CONGA_H_v1_r5.flac",
+      "redzep/CONGA_H_v1_r6.flac",
+      "redzep/CONGA_H_v1_r7.flac",
+      "redzep/CONGA_H_v1_r8.flac"
+     ],
+     [
+      "redzep/CONGA_H_v2_r1.flac",
+      "redzep/CONGA_H_v2_r2.flac",
+      "redzep/CONGA_H_v2_r3.flac",
+      "redzep/CONGA_H_v2_r4.flac",
+      "redzep/CONGA_H_v2_r5.flac",
+      "redzep/CONGA_H_v2_r6.flac",
+      "redzep/CONGA_H_v2_r7.flac",
+      "redzep/CONGA_H_v2_r8.flac"
+     ]
+    ],
+    "BONGO": [
+     [
+      "redzep/BONGO_v1_r1.flac",
+      "redzep/BONGO_v1_r2.flac",
+      "redzep/BONGO_v1_r3.flac",
+      "redzep/BONGO_v1_r4.flac",
+      "redzep/BONGO_v1_r5.flac",
+      "redzep/BONGO_v1_r6.flac",
+      "redzep/BONGO_v1_r7.flac",
+      "redzep/BONGO_v1_r8.flac"
+     ],
+     [
+      "redzep/BONGO_v2_r1.flac",
+      "redzep/BONGO_v2_r2.flac",
+      "redzep/BONGO_v2_r3.flac",
+      "redzep/BONGO_v2_r4.flac",
+      "redzep/BONGO_v2_r5.flac",
+      "redzep/BONGO_v2_r6.flac",
+      "redzep/BONGO_v2_r7.flac",
+      "redzep/BONGO_v2_r8.flac"
+     ]
+    ],
+    "CH": [
+     [
+      "redzep/CH_v1_r1.flac"
+     ],
+     [
+      "redzep/CH_v2_r1.flac"
+     ],
+     [
+      "redzep/CH_v3_r1.flac"
+     ],
+     [
+      "redzep/CH_v4_r1.flac"
+     ],
+     [
+      "redzep/CH_v5_r1.flac"
+     ]
+    ],
+    "OH": [
+     [
+      "redzep/OH_v1_r1.flac"
+     ],
+     [
+      "redzep/OH_v2_r1.flac"
+     ],
+     [
+      "redzep/OH_v3_r1.flac"
+     ],
+     [
+      "redzep/OH_v4_r1.flac"
+     ],
+     [
+      "redzep/OH_v5_r1.flac"
+     ]
+    ],
+    "RIDE": [
+     [
+      "redzep/RIDE_v1_r1.flac"
+     ],
+     [
+      "redzep/RIDE_v2_r1.flac"
+     ],
+     [
+      "redzep/RIDE_v3_r1.flac"
+     ],
+     [
+      "redzep/RIDE_v4_r1.flac"
+     ],
+     [
+      "redzep/RIDE_v5_r1.flac"
+     ]
+    ],
+    "CRASH": [
+     [
+      "redzep/CRASH_v1_r1.flac"
+     ],
+     [
+      "redzep/CRASH_v2_r1.flac"
+     ],
+     [
+      "redzep/CRASH_v3_r1.flac"
+     ],
+     [
+      "redzep/CRASH_v4_r1.flac"
+     ],
+     [
+      "redzep/CRASH_v5_r1.flac"
+     ]
+    ],
+    "SHAKER": [
+     [
+      "redzep/SHAKER_v1_r1.flac"
+     ],
+     [
+      "redzep/SHAKER_v2_r1.flac"
+     ],
+     [
+      "redzep/SHAKER_v3_r1.flac"
+     ],
+     [
+      "redzep/SHAKER_v4_r1.flac"
+     ],
+     [
+      "redzep/SHAKER_v5_r1.flac"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "tr808",
+   "name": "TR-808",
+   "kind": "machine",
+   "credit": "Roland TR-808 \u2013 Michael Fischer / Technopolis sample set (free)",
+   "semis": {},
+   "labels": {},
+   "slots": {
+    "KICK": [
+     [
+      "tr808/KICK_v1_r1.flac"
+     ]
+    ],
+    "SNARE": [
+     [
+      "tr808/SNARE_v1_r1.flac"
+     ]
+    ],
+    "CLAP": [
+     [
+      "tr808/CLAP_v1_r1.flac"
+     ]
+    ],
+    "RIM": [
+     [
+      "tr808/RIM_v1_r1.flac"
+     ]
+    ],
+    "TOM_L": [
+     [
+      "tr808/TOM_L_v1_r1.flac"
+     ]
+    ],
+    "TOM_M": [
+     [
+      "tr808/TOM_M_v1_r1.flac"
+     ]
+    ],
+    "TOM_H": [
+     [
+      "tr808/TOM_H_v1_r1.flac"
+     ]
+    ],
+    "CONGA_L": [
+     [
+      "tr808/CONGA_L_v1_r1.flac"
+     ]
+    ],
+    "CONGA_H": [
+     [
+      "tr808/CONGA_H_v1_r1.flac"
+     ]
+    ],
+    "BONGO": [
+     [
+      "tr808/BONGO_v1_r1.flac"
+     ]
+    ],
+    "CH": [
+     [
+      "tr808/CH_v1_r1.flac"
+     ]
+    ],
+    "OH": [
+     [
+      "tr808/OH_v1_r1.flac"
+     ]
+    ],
+    "RIDE": [
+     [
+      "tr808/RIDE_v1_r1.flac"
+     ]
+    ],
+    "CRASH": [
+     [
+      "tr808/CRASH_v1_r1.flac"
+     ]
+    ],
+    "SHAKER": [
+     [
+      "tr808/SHAKER_v1_r1.flac"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "linn",
+   "name": "LINNDRUM",
+   "kind": "machine",
+   "credit": "LinnDrum LM-2 (public domain, via oramics/sampled)",
+   "semis": {},
+   "labels": {},
+   "slots": {
+    "KICK": [
+     [
+      "linn/KICK_v1_r1.flac"
+     ]
+    ],
+    "SNARE": [
+     [
+      "linn/SNARE_v1_r1.flac"
+     ]
+    ],
+    "CLAP": [
+     [
+      "linn/CLAP_v1_r1.flac"
+     ]
+    ],
+    "RIM": [
+     [
+      "linn/RIM_v1_r1.flac"
+     ]
+    ],
+    "TOM_L": [
+     [
+      "linn/TOM_L_v1_r1.flac"
+     ]
+    ],
+    "TOM_M": [
+     [
+      "linn/TOM_M_v1_r1.flac"
+     ]
+    ],
+    "TOM_H": [
+     [
+      "linn/TOM_H_v1_r1.flac"
+     ]
+    ],
+    "CONGA_L": [
+     [
+      "linn/CONGA_L_v1_r1.flac"
+     ]
+    ],
+    "CONGA_H": [
+     [
+      "linn/CONGA_H_v1_r1.flac"
+     ]
+    ],
+    "BONGO": [
+     [
+      "linn/BONGO_v1_r1.flac"
+     ]
+    ],
+    "CH": [
+     [
+      "linn/CH_v1_r1.flac",
+      "linn/CH_v1_r2.flac"
+     ]
+    ],
+    "OH": [
+     [
+      "linn/OH_v1_r1.flac"
+     ]
+    ],
+    "RIDE": [
+     [
+      "linn/RIDE_v1_r1.flac"
+     ]
+    ],
+    "CRASH": [
+     [
+      "linn/CRASH_v1_r1.flac"
+     ]
+    ],
+    "SHAKER": [
+     [
+      "linn/SHAKER_v1_r1.flac"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "cr78",
+   "name": "CR-78",
+   "kind": "machine",
+   "credit": "Roland CR-78 (public domain, via oramics/sampled)",
+   "semis": {
+    "TOM_L": -5.0,
+    "TOM_M": -5.0,
+    "TOM_H": -4.0
+   },
+   "labels": {
+    "CLAP": "CLAP 808"
+   },
+   "slots": {
+    "KICK": [
+     [
+      "cr78/KICK_v1_r1.flac"
+     ],
+     [
+      "cr78/KICK_v2_r1.flac"
+     ]
+    ],
+    "SNARE": [
+     [
+      "cr78/SNARE_v1_r1.flac"
+     ],
+     [
+      "cr78/SNARE_v2_r1.flac"
+     ]
+    ],
+    "CLAP": [
+     [
+      "cr78/CLAP_v1_r1.flac"
+     ]
+    ],
+    "RIM": [
+     [
+      "cr78/RIM_v1_r1.flac"
+     ]
+    ],
+    "TOM_L": [
+     [
+      "cr78/TOM_L_v1_r1.flac"
+     ]
+    ],
+    "TOM_M": [
+     [
+      "cr78/TOM_M_v1_r1.flac"
+     ]
+    ],
+    "TOM_H": [
+     [
+      "cr78/TOM_H_v1_r1.flac"
+     ]
+    ],
+    "CONGA_L": [
+     [
+      "cr78/CONGA_L_v1_r1.flac"
+     ]
+    ],
+    "CONGA_H": [
+     [
+      "cr78/CONGA_H_v1_r1.flac"
+     ]
+    ],
+    "BONGO": [
+     [
+      "cr78/BONGO_v1_r1.flac"
+     ]
+    ],
+    "CH": [
+     [
+      "cr78/CH_v1_r1.flac"
+     ],
+     [
+      "cr78/CH_v2_r1.flac"
+     ]
+    ],
+    "OH": [
+     [
+      "cr78/OH_v1_r1.flac"
+     ]
+    ],
+    "RIDE": [
+     [
+      "cr78/RIDE_v1_r1.flac"
+     ]
+    ],
+    "CRASH": [
+     [
+      "cr78/CRASH_v1_r1.flac"
+     ]
+    ],
+    "SHAKER": [
+     [
+      "cr78/SHAKER_v1_r1.flac"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "drumtraks",
+   "name": "DRUMTRAKS",
+   "kind": "machine",
+   "credit": "Sequential Circuits Drumtraks (public domain, via smpldsnds)",
+   "semis": {
+    "TOM_L": -4.0
+   },
+   "labels": {},
+   "slots": {
+    "KICK": [
+     [
+      "drumtraks/KICK_v1_r1.flac"
+     ]
+    ],
+    "SNARE": [
+     [
+      "drumtraks/SNARE_v1_r1.flac"
+     ]
+    ],
+    "CLAP": [
+     [
+      "drumtraks/CLAP_v1_r1.flac"
+     ]
+    ],
+    "RIM": [
+     [
+      "drumtraks/RIM_v1_r1.flac"
+     ]
+    ],
+    "TOM_L": [
+     [
+      "drumtraks/TOM_L_v1_r1.flac"
+     ]
+    ],
+    "TOM_M": [
+     [
+      "drumtraks/TOM_M_v1_r1.flac"
+     ]
+    ],
+    "TOM_H": [
+     [
+      "drumtraks/TOM_H_v1_r1.flac"
+     ]
+    ],
+    "CONGA_L": [
+     [
+      "drumtraks/CONGA_L_v1_r1.flac"
+     ]
+    ],
+    "CONGA_H": [
+     [
+      "drumtraks/CONGA_H_v1_r1.flac"
+     ]
+    ],
+    "BONGO": [
+     [
+      "drumtraks/BONGO_v1_r1.flac"
+     ]
+    ],
+    "CH": [
+     [
+      "drumtraks/CH_v1_r1.flac"
+     ]
+    ],
+    "OH": [
+     [
+      "drumtraks/OH_v1_r1.flac"
+     ]
+    ],
+    "RIDE": [
+     [
+      "drumtraks/RIDE_v1_r1.flac"
+     ]
+    ],
+    "CRASH": [
+     [
+      "drumtraks/CRASH_v1_r1.flac"
+     ]
+    ],
+    "SHAKER": [
+     [
+      "drumtraks/SHAKER_v1_r1.flac"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "cr8000",
+   "name": "CR-8000",
+   "kind": "machine",
+   "credit": "Roland CR-8000 (public domain, via smpldsnds)",
+   "semis": {
+    "TOM_M": 3.0,
+    "BONGO": 4.0
+   },
+   "labels": {},
+   "slots": {
+    "KICK": [
+     [
+      "cr8000/KICK_v1_r1.flac"
+     ]
+    ],
+    "SNARE": [
+     [
+      "cr8000/SNARE_v1_r1.flac"
+     ]
+    ],
+    "CLAP": [
+     [
+      "cr8000/CLAP_v1_r1.flac"
+     ]
+    ],
+    "RIM": [
+     [
+      "cr8000/RIM_v1_r1.flac"
+     ]
+    ],
+    "TOM_L": [
+     [
+      "cr8000/TOM_L_v1_r1.flac"
+     ]
+    ],
+    "TOM_M": [
+     [
+      "cr8000/TOM_M_v1_r1.flac"
+     ]
+    ],
+    "TOM_H": [
+     [
+      "cr8000/TOM_H_v1_r1.flac"
+     ]
+    ],
+    "CONGA_L": [
+     [
+      "cr8000/CONGA_L_v1_r1.flac"
+     ]
+    ],
+    "CONGA_H": [
+     [
+      "cr8000/CONGA_H_v1_r1.flac"
+     ]
+    ],
+    "BONGO": [
+     [
+      "cr8000/BONGO_v1_r1.flac"
+     ]
+    ],
+    "CH": [
+     [
+      "cr8000/CH_v1_r1.flac"
+     ]
+    ],
+    "OH": [
+     [
+      "cr8000/OH_v1_r1.flac"
+     ]
+    ],
+    "RIDE": [
+     [
+      "cr8000/RIDE_v1_r1.flac"
+     ]
+    ],
+    "CRASH": [
+     [
+      "cr8000/CRASH_v1_r1.flac"
+     ]
+    ],
+    "SHAKER": [
+     [
+      "cr8000/SHAKER_v1_r1.flac"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "rz1",
+   "name": "RZ-1",
+   "kind": "machine",
+   "credit": "Casio RZ-1 (public domain, via smpldsnds)",
+   "semis": {},
+   "labels": {
+    "BONGO": "COWBELL"
+   },
+   "slots": {
+    "KICK": [
+     [
+      "rz1/KICK_v1_r1.flac"
+     ]
+    ],
+    "SNARE": [
+     [
+      "rz1/SNARE_v1_r1.flac"
+     ]
+    ],
+    "CLAP": [
+     [
+      "rz1/CLAP_v1_r1.flac"
+     ]
+    ],
+    "RIM": [
+     [
+      "rz1/RIM_v1_r1.flac"
+     ]
+    ],
+    "TOM_L": [
+     [
+      "rz1/TOM_L_v1_r1.flac"
+     ]
+    ],
+    "TOM_M": [
+     [
+      "rz1/TOM_M_v1_r1.flac"
+     ]
+    ],
+    "TOM_H": [
+     [
+      "rz1/TOM_H_v1_r1.flac"
+     ]
+    ],
+    "CONGA_L": [
+     [
+      "rz1/CONGA_L_v1_r1.flac"
+     ]
+    ],
+    "CONGA_H": [
+     [
+      "rz1/CONGA_H_v1_r1.flac"
+     ]
+    ],
+    "BONGO": [
+     [
+      "rz1/BONGO_v1_r1.flac"
+     ]
+    ],
+    "CH": [
+     [
+      "rz1/CH_v1_r1.flac"
+     ]
+    ],
+    "OH": [
+     [
+      "rz1/OH_v1_r1.flac"
+     ]
+    ],
+    "RIDE": [
+     [
+      "rz1/RIDE_v1_r1.flac"
+     ]
+    ],
+    "CRASH": [
+     [
+      "rz1/CRASH_v1_r1.flac"
+     ]
+    ],
+    "SHAKER": [
+     [
+      "rz1/SHAKER_v1_r1.flac"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "tr505",
+   "name": "TR-505",
+   "kind": "machine",
+   "credit": "Roland TR-505 (public domain, via oramics/sampled)",
+   "semis": {},
+   "labels": {
+    "BONGO": "TIMBALE"
+   },
+   "slots": {
+    "KICK": [
+     [
+      "tr505/KICK_v1_r1.flac"
+     ]
+    ],
+    "SNARE": [
+     [
+      "tr505/SNARE_v1_r1.flac"
+     ]
+    ],
+    "CLAP": [
+     [
+      "tr505/CLAP_v1_r1.flac"
+     ]
+    ],
+    "RIM": [
+     [
+      "tr505/RIM_v1_r1.flac"
+     ]
+    ],
+    "TOM_L": [
+     [
+      "tr505/TOM_L_v1_r1.flac"
+     ]
+    ],
+    "TOM_M": [
+     [
+      "tr505/TOM_M_v1_r1.flac"
+     ]
+    ],
+    "TOM_H": [
+     [
+      "tr505/TOM_H_v1_r1.flac"
+     ]
+    ],
+    "CONGA_L": [
+     [
+      "tr505/CONGA_L_v1_r1.flac"
+     ]
+    ],
+    "CONGA_H": [
+     [
+      "tr505/CONGA_H_v1_r1.flac"
+     ]
+    ],
+    "BONGO": [
+     [
+      "tr505/BONGO_v1_r1.flac"
+     ]
+    ],
+    "CH": [
+     [
+      "tr505/CH_v1_r1.flac"
+     ]
+    ],
+    "OH": [
+     [
+      "tr505/OH_v1_r1.flac"
+     ]
+    ],
+    "RIDE": [
+     [
+      "tr505/RIDE_v1_r1.flac"
+     ]
+    ],
+    "CRASH": [
+     [
+      "tr505/CRASH_v1_r1.flac"
+     ]
+    ],
+    "SHAKER": [
+     [
+      "tr505/SHAKER_v1_r1.flac"
+     ]
+    ]
+   }
+  }
+ ]
+}

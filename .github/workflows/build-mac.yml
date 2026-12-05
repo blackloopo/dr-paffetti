@@ -1,0 +1,156 @@
+name: Compila per Mac
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: [ 'builds/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scarica JUCE
+        run: git clone --depth 1 --branch 8.0.10 https://github.com/juce-framework/JUCE.git JUCE
+
+      - name: Configura
+        id: cfg
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 2>&1 | tee log-configura.txt
+
+      - name: Compila
+        id: build
+        run: |
+          set -o pipefail
+          cmake --build build --config Release -j 3 2>&1 | tee log-compila.txt
+
+      - name: Inserisci i kit nel plugin
+        id: pack
+        run: |
+          set -e
+          python3 tools/make_pack.py Samples Samples.drppak 2>&1 | tee log-pack.txt
+          ART=build/DrPaffetti_artefacts/Release
+          for B in "$ART/VST3/Dr Paffetti.vst3" "$ART/AU/Dr Paffetti.component"; do
+            mkdir -p "$B/Contents/Resources"
+            cp Samples.drppak "$B/Contents/Resources/Samples.drppak"
+          done
+
+      - name: Firma
+        id: sign
+        run: |
+          set -e
+          exec > >(tee log-firma.txt) 2>&1
+          ART=build/DrPaffetti_artefacts/Release
+          for B in "$ART/VST3/Dr Paffetti.vst3" "$ART/AU/Dr Paffetti.component"; do
+            codesign --force --deep --sign - "$B"
+            codesign --verify --deep --strict "$B"
+          done
+          lipo -info "$ART/VST3/Dr Paffetti.vst3/Contents/MacOS/Dr Paffetti" | tee log-arch.txt
+
+      - name: Test Apple auval (Audio Unit)
+        id: auval
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          set -o pipefail
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "build/DrPaffetti_artefacts/Release/AU/Dr Paffetti.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          sleep 3
+          auval -v aumu Drpf Blkl 2>&1 | tee log-auval.txt
+          grep -q "AU VALIDATION SUCCEEDED" log-auval.txt
+
+      - name: Test pluginval (VST3, apre anche l'interfaccia)
+        id: pluginval
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          set -o pipefail
+          curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          unzip -q pluginval.zip
+          ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process \
+            --timeout-ms 120000 "build/DrPaffetti_artefacts/Release/VST3/Dr Paffetti.vst3" 2>&1 | tee log-pluginval.txt
+
+      - name: Crea l'installer
+        id: pkg
+        run: |
+          set -e
+          exec > >(tee log-installer.txt) 2>&1
+          ART=build/DrPaffetti_artefacts/Release
+          VER=$(grep -m1 -oE 'VERSION [0-9.]+' CMakeLists.txt | cut -d' ' -f2)
+          rm -rf pkgroot && mkdir -p "pkgroot/vst3/Library/Audio/Plug-Ins/VST3" "pkgroot/au/Library/Audio/Plug-Ins/Components"
+          cp -R "$ART/VST3/Dr Paffetti.vst3" "pkgroot/vst3/Library/Audio/Plug-Ins/VST3/"
+          cp -R "$ART/AU/Dr Paffetti.component" "pkgroot/au/Library/Audio/Plug-Ins/Components/"
+          for K in vst3 au; do
+            pkgbuild --analyze --root "pkgroot/$K" "comp-$K.plist"
+            python3 -c "import plistlib,sys; f=sys.argv[1]; d=plistlib.load(open(f,'rb')); [e.__setitem__('BundleIsRelocatable', False) for e in d]; plistlib.dump(d, open(f,'wb'))" "comp-$K.plist"
+            pkgbuild --root "pkgroot/$K" --component-plist "comp-$K.plist" --identifier "com.blackloops.drpaffetti.$K" \
+              --version "$VER" --install-location / "$K.pkg"
+          done
+          productbuild --distribution installer/distribution.xml --resources installer/resources --package-path . \
+            "Dr Paffetti Installer.pkg"
+          ls -la "Dr Paffetti Installer.pkg"
+
+      - name: Prova l'installer (installazione vera + test)
+        id: pkgtest
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          exec > >(tee log-prova-installer.txt) 2>&1
+          rm -rf ~/Library/Audio/Plug-Ins/Components/"Dr Paffetti.component"
+          sudo installer -pkg "Dr Paffetti Installer.pkg" -target / -verbose
+          ls -la "/Library/Audio/Plug-Ins/VST3/Dr Paffetti.vst3/Contents/MacOS/"
+          ls -la "/Library/Audio/Plug-Ins/Components/Dr Paffetti.component/Contents/MacOS/"
+          killall -9 AudioComponentRegistrar || true
+          sleep 3
+          auval -v aumu Drpf Blkl 2>&1 | tee log-auval-installato.txt
+          grep -q "AU VALIDATION SUCCEEDED" log-auval-installato.txt
+          ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --timeout-ms 120000 \
+            "/Library/Audio/Plug-Ins/VST3/Dr Paffetti.vst3" 2>&1 | tee log-pluginval-installato.txt
+
+      - name: Prepara gli zip
+        id: zip
+        run: |
+          set -e
+          ART=build/DrPaffetti_artefacts/Release
+          mkdir -p "pkg/Dr Paffetti"
+          cp -R "$ART/VST3/Dr Paffetti.vst3" "pkg/Dr Paffetti/"
+          cp -R "$ART/AU/Dr Paffetti.component" "pkg/Dr Paffetti/"
+          cp LEGGIMI.txt CREDITS.txt "pkg/Dr Paffetti/"
+          (cd pkg && ditto -c -k --sequesterRsrc --keepParent "Dr Paffetti" "../Dr_Paffetti_mac.zip")
+          mkdir -p "inst/Dr Paffetti Installer"
+          cp "Dr Paffetti Installer.pkg" "inst/Dr Paffetti Installer/"
+          cp installer/LEGGIMI-installer.txt "inst/Dr Paffetti Installer/LEGGIMI.txt"
+          (cd inst && ditto -c -k --keepParent "Dr Paffetti Installer" "../Dr_Paffetti_Installer.zip")
+          ls -la *.zip
+
+      - name: Pubblica sul ramo builds
+        if: always()
+        run: |
+          mkdir -p out
+          cp log-*.txt out/ 2>/dev/null
+          if [ -f Dr_Paffetti_mac.zip ]; then cp Dr_Paffetti_mac.zip out/; else echo "zip non creato" > out/ERRORE.txt; fi
+          [ -f Dr_Paffetti_Installer.zip ] && cp Dr_Paffetti_Installer.zip out/
+          {
+            echo "commit ${{ github.sha }}"
+            echo "configura=${{ steps.cfg.outcome }} compila=${{ steps.build.outcome }} kit=${{ steps.pack.outcome }} firma=${{ steps.sign.outcome }}"
+            echo "auval=${{ steps.auval.outcome }} pluginval=${{ steps.pluginval.outcome }} zip=${{ steps.zip.outcome }}"
+            echo "installer=${{ steps.pkg.outcome }} prova_installer=${{ steps.pkgtest.outcome }}"
+          } > out/esito.txt
+          cd out
+          git init -q -b builds
+          git config user.name "build-bot"; git config user.email "build-bot@users.noreply.github.com"
+          git add -A && git commit -q -m "Build ${{ github.sha }}"
+          for t in 1 2 3; do
+            git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:builds && break
+            sleep 10
+          done

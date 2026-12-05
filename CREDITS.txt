@@ -1,0 +1,26 @@
+DR. PAFFETTI – CREDITI DEI CAMPIONI
+
+I kit sono stati preparati (mix dei microfoni, taglio, livelli, conversione a 48 kHz / 24 bit)
+a partire da queste librerie con licenza libera:
+
+STUDIO (e percussioni conga, bongo, shaker usate anche in BLACK PEARL e RED ZEP)
+  Virtuosity Drums – Versilian Studios / sfzinstruments
+  Licenza: CC0 1.0 (pubblico dominio)
+  https://github.com/sfzinstruments/virtuosity_drums
+
+BLACK PEARL, RED ZEP (e il battimani usato come CLAP nei kit acustici)
+  AVL Drumkits 1.1 – Glen MacArthur
+  Licenza: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)
+  https://www.bandshed.net/avldrumkits/
+  I campioni modificati di questi due kit restano sotto la stessa licenza CC BY-SA 4.0.
+  La musica che fai con questi kit è tua e non richiede attribuzione.
+
+TR-808
+  Roland TR-808 Sound Sample Set – Michael Fischer / Technopolis (1994), distribuito gratuitamente
+  via smpldsnds/drum-machines
+
+LINNDRUM, CR-78, TR-505
+  Pubblico dominio – via oramics/sampled (https://github.com/oramics/sampled)
+
+DRUMTRAKS, CR-8000, RZ-1
+  Pubblico dominio – via smpldsnds/drum-machines (https://github.com/smpldsnds/drum-machines)

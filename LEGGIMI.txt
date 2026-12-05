@@ -1,0 +1,77 @@
+DR. PAFFETTI  v0.2.0  –  Fill Machine
+Powered by Black Loops
+
+Generatore di fill di batteria per house, tech house e techno, con batterie vere:
+kit acustici registrati, drum machine originali campionate, e i tuoi one-shot.
+
+INSTALLAZIONE (senza installer)
+1. Copia "Dr Paffetti.vst3" nella cartella:
+   Macintosh HD > Utenti > (il tuo nome) > Libreria > Audio > Plug-Ins > VST3
+2. Copia "Dr Paffetti.component" nella cartella:
+   Macintosh HD > Utenti > (il tuo nome) > Libreria > Audio > Plug-Ins > Components
+   (la cartella Libreria è nascosta: nel Finder menu Vai > Vai alla cartella
+   e scrivi  ~/Library/Audio/Plug-Ins )
+3. Il plugin non è firmato da Apple: la prima volta apri il Terminale e incolla
+   questi due comandi, uno alla volta:
+
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Dr Paffetti.vst3"
+
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Dr Paffetti.component"
+
+4. In Ableton: Preferenze > Plug-in > "Ricerca nuovamente".
+   Lo trovi negli strumenti sotto Black Loops.
+
+I KIT (si scelgono con KIT  < >, oppure clic sul nome per l'elenco)
+Acustici, registrati con più livelli di dinamica e variazioni per colpo
+(lo stesso colpo non suona mai identico due volte):
+- STUDIO       batteria registrata in studio, mix di microfoni close + overhead + room
+- BLACK PEARL  Pearl con piatti Sabian
+- RED ZEP      Ludwig con piatti Zildjian, più grosso e anni 70
+Drum machine originali campionate (non imitazioni):
+- TR-808, LINNDRUM, CR-78, DRUMTRAKS, CR-8000, RZ-1, TR-505
+COLOR: CLEAN, TAPE (nastro: più caldo e rotondo), SP-12 (12 bit, come un campionatore anni 80/90).
+
+I TUOI CAMPIONI (pulsante MY SAMPLES)
+1. ADD FOLDER: scegli una cartella con i tuoi one-shot (anche con tante sottocartelle).
+2. Il plugin li esamina e riconosce da solo cosa sono: kick, snare, clap, rim, tom,
+   conga, bongo, charleston chiuso e aperto, ride, crash, shaker, percussioni.
+   Prima guarda il nome del file e delle cartelle (BD, SD, HHC, "Kicks", "Snare 03"...),
+   se il nome non dice niente lo ascolta. I loop vengono scartati.
+3. NEW KIT: costruisce un kit a caso, cercando di prendere i suoni dalla stessa
+   cartella (un kit vero di solito sta insieme). I tom vengono ordinati dal più basso
+   al più alto. File simili con lo stesso nome (Snare 01, Snare 02...) diventano
+   variazioni dello stesso colpo.
+4. Le frecce < > accanto a ogni suono lo cambiano. Clic sul nome = lo ascolti.
+5. Il kit scelto viene salvato dentro il progetto di Ableton.
+La libreria dei suoni esaminati resta salvata: non serve riesaminare ogni volta.
+I file restano dove sono: il plugin li legge, non li copia e non li sposta.
+
+COME SI USA
+- Mettilo su una traccia MIDI (è uno strumento).
+- FILL TYPE: 12 tipi di fill. SNARE ROLL, CLAP ROLL, TOM RUN, TOM CLIMB, TRIBAL,
+  HAT BURST, RIDE SWELL, HOUSE GHOST, STUTTER, REVERSE, DROP, MIX.
+- NEW FILL: un fill nuovo. Con LOCK acceso il ritmo resta e cambiano suoni e variazioni.
+- RANDOM: tipo, forma e quantità a caso.
+- PLAY (a trasporto fermo): groove con il fill alla fine, in loop. GROOVE = volume del groove.
+- LENGTH: mezza battuta, 1 battuta, 2 battute.
+- SHAPE: DENSITY, VARIATION, BUILD (crescendo), SWING, HUMANIZE, FX (stutter o reverse sull'ultimo quarto).
+- FILL MIX: SNARE, TOMS, PERC, CYMBAL, KICK. A metà = come previsto dal tipo, sotto = si dirada,
+  sopra = più colpi. KICK = la cassa dentro il fill, come un batterista (a zero niente cassa).
+  CRASH ON 1 = crash sull'uno dopo il fill (con KICK alzato anche la cassa insieme).
+  REV CRASH = crash al contrario che finisce esattamente sull'uno.
+- KEY: accorda tom, conga e bongo sulla tonalità del pezzo (MIN o MAJ).
+- SOUND: per ogni gruppo TUNE, DECAY (accorcia il suono), PUNCH (attacco più morbido o più duro), LEVEL.
+- MASTER: DRIVE, ROOM, SWEEP (passa-alto che sale durante il fill), GROOVE, VOLUME.
+
+TRE MODI PER FARLO SUONARE NEL PEZZO
+1. AUTO: 4, 8, 16 o 32 BAR. Il fill suona da solo alla fine di ogni giro, a tempo.
+2. NOTA C0 (nota MIDI 24) in una clip: il fill parte su quella nota.
+   Le altre note suonano i singoli suoni come una Drum Rack: C1 cassa, C#1 rim, D1 rullante,
+   D#1 clap, F1/A1/C2 tom, F#1 hat chiuso, A#1 hat aperto, C#2 crash, D#2 ride,
+   G2 crash al contrario, C3 bongo, D#3/E3 conga, A#3 shaker.
+3. TRASCINA: "DRAG MIDI" e "DRAG AUDIO" si lasciano nella traccia di Ableton.
+   Un clic senza trascinare salva il file e lo mostra nel Finder.
+   I file vanno in: ~/Library/Application Support/Black Loops/Dr Paffetti/Fill esportati
+
+Crediti e licenze dei campioni: CREDITS.txt
+Font: Press Start 2P e VT323 (SIL Open Font License).

@@ -1,0 +1,12 @@
+DR PAFFETTI – INSTALLAZIONE
+
+1. Fai doppio clic su "Dr Paffetti Installer.pkg".
+2. Se il Mac dice che non può aprirlo perché lo sviluppatore non è verificato:
+   chiudi l'avviso, apri Impostazioni di Sistema > Privacy e sicurezza,
+   scorri in basso e clicca "Apri comunque" accanto a "Dr Paffetti Installer".
+   Poi conferma con la password del Mac.
+3. Segui l'installer fino alla fine.
+4. In Ableton: Preferenze > Plug-in > "Ricerca nuovamente".
+   Lo trovi negli strumenti sotto Black Loops.
+
+Funziona su Mac Apple Silicon e Intel, macOS 11 o successivo.

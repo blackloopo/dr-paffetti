@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>Dr Paffetti</title>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <options customize="allow" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+    <domains enable_localSystem="true"/>
+    <choices-outline>
+        <line choice="vst3"/>
+        <line choice="au"/>
+    </choices-outline>
+    <choice id="vst3" title="VST3" description="Plugin VST3 (Ableton Live, Bitwig, Cubase...)">
+        <pkg-ref id="com.blackloops.drpaffetti.vst3"/>
+    </choice>
+    <choice id="au" title="Audio Unit" description="Plugin AU (Logic, Ableton Live, GarageBand...)">
+        <pkg-ref id="com.blackloops.drpaffetti.au"/>
+    </choice>
+    <pkg-ref id="com.blackloops.drpaffetti.vst3">vst3.pkg</pkg-ref>
+    <pkg-ref id="com.blackloops.drpaffetti.au">au.pkg</pkg-ref>
+</installer-gui-script>
