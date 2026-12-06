@@ -135,11 +135,20 @@ jobs:
 
       - name: Pubblica sul ramo builds
         if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p out
           cp log-*.txt out/ 2>/dev/null
-          if [ -f Dr_Paffetti_mac.zip ]; then cp Dr_Paffetti_mac.zip out/; else echo "zip non creato" > out/ERRORE.txt; fi
-          [ -f Dr_Paffetti_Installer.zip ] && cp Dr_Paffetti_Installer.zip out/
+          [ -f Dr_Paffetti_mac.zip ] || echo "zip non creato" > out/ERRORE.txt
+          # i file del plugin superano i 100 MB (limite dei rami git): vanno in una Release
+          VER=$(grep -m1 -oE 'VERSION [0-9.]+' CMakeLists.txt | cut -d' ' -f2)
+          TAG="v$VER-${GITHUB_SHA::7}"
+          if [ -f Dr_Paffetti_mac.zip ]; then
+            gh release create "$TAG" Dr_Paffetti_mac.zip Dr_Paffetti_Installer.zip --repo "${{ github.repository }}" \
+              --title "Dr Paffetti $VER (${GITHUB_SHA::7})" --notes "Build automatica per Mac (Apple Silicon + Intel)" --latest \
+              && echo "$TAG" > out/release.txt || echo "release non creata" >> out/ERRORE.txt
+          fi
           {
             echo "commit ${{ github.sha }}"
             echo "configura=${{ steps.cfg.outcome }} compila=${{ steps.build.outcome }} kit=${{ steps.pack.outcome }} firma=${{ steps.sign.outcome }}"
