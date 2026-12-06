@@ -1,0 +1,12 @@
+pkgbuild: Inferring bundle components from contents of pkgroot/vst3
+pkgbuild: Writing new component property list to comp-vst3.plist
+pkgbuild: Reading components from comp-vst3.plist
+pkgbuild: Adding component at Library/Audio/Plug-Ins/VST3/Dr Paffetti.vst3
+pkgbuild: Wrote package to vst3.pkg
+pkgbuild: Inferring bundle components from contents of pkgroot/au
+pkgbuild: Writing new component property list to comp-au.plist
+pkgbuild: Reading components from comp-au.plist
+pkgbuild: Adding component at Library/Audio/Plug-Ins/Components/Dr Paffetti.component
+pkgbuild: Wrote package to au.pkg
+productbuild: Wrote product to Dr Paffetti Installer.pkg
+-rw-r--r--  1 runner  staff  124571168 Dec  6 22:13 Dr Paffetti Installer.pkg

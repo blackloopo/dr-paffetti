@@ -1,0 +1,111 @@
+/Users/runner/work/dr-paffetti/dr-paffetti/Tests/host/HostMain.cpp:57:56: warning: 'createWriterFor' is deprecated: Use the function taking an AudioFormatWriterOptions instead. [-Wdeprecated-declarations]
+   57 |         std::unique_ptr<juce::AudioFormatWriter> wr (w.createWriterFor (os.get(), 48000, 2, 24, {}, 0)); os.release();
+      |                                                        ^
+/Users/runner/work/dr-paffetti/dr-paffetti/JUCE/modules/juce_audio_formats/format/juce_AudioFormat.h:178:7: note: 'createWriterFor' has been explicitly marked deprecated here
+  178 |     [[deprecated ("Use the function taking an AudioFormatWriterOptions instead.")]]
+      |       ^
+1 warning generated.
+In file included from /Users/runner/work/dr-paffetti/dr-paffetti/JUCE/modules/juce_audio_processors/juce_audio_processors.mm:35:
+In file included from /Users/runner/work/dr-paffetti/dr-paffetti/JUCE/modules/juce_audio_processors/juce_audio_processors.cpp:50:
+In file included from /Users/runner/work/dr-paffetti/dr-paffetti/JUCE/modules/juce_audio_processors/juce_audio_processors.h:66:
+In file included from /Users/runner/work/dr-paffetti/dr-paffetti/JUCE/modules/juce_gui_basics/juce_gui_basics.h:68:
+In file included from /Users/runner/work/dr-paffetti/dr-paffetti/JUCE/modules/juce_graphics/juce_graphics.h:67:
+In file included from /Users/runner/work/dr-paffetti/dr-paffetti/JUCE/modules/juce_core/juce_core.h:215:
+In file included from /Users/runner/work/dr-paffetti/dr-paffetti/JUCE/modules/juce_core/system/juce_StandardHeader.h:68:
+In file included from /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/functional:601:
+In file included from /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/vector:363:
+In file included from /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/locale:203:
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__locale_dir/wstring_convert.h:179:1: warning: 'wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>' is deprecated [-Wdeprecated-declarations]
+  179 | wstring_convert<_Codecvt, _Elem, _WideAlloc, _ByteAlloc>::to_bytes(const _Elem* __frm, const _Elem* __frm_end) {
+      | ^
+/Users/runner/work/dr-paffetti/dr-paffetti/JUCE/modules/juce_audio_processors/format_types/VST3_SDK/public.sdk/source/common/commonstringconvert.cpp:92:22: note: in instantiation of member function 'std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>::to_bytes' requested here
+   92 |         return converter ().to_bytes (reinterpret_cast<const UTF16Type*> (str.data ()),
+      |                             ^
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__locale_dir/wstring_convert.h:34:7: note: 'wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>' has been explicitly marked deprecated here
+   34 | class _LIBCPP_DEPRECATED_IN_CXX17 wstring_convert {
+      |       ^
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:581:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  581 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:554:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  554 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+1 warning generated.
+Trovato: Dr Paffetti | Black Loops | strumento=1 | uscite=0 | categoria=Instrument|Drum
+Parametri: 47
+Audio: picco 0.751065, blocchi con suono 1002/1406
+Interfaccia: 1260x744
+Pixel neri nella finestra: 100%
+Stato: 4108 byte, ricaricato
+HOST OK
+--- registro del plugin
+6 Dec 2026 10:13:15pm  Dr Paffetti 0.3.1 avvio. Formati audio: WAV file, AIFF file, FLAC file, Ogg-Vorbis file, CoreAudio supported file
+6 Dec 2026 10:13:15pm  Eseguibile: /Users/runner/Library/Audio/Plug-Ins/Components/Dr Paffetti.component/Contents/MacOS/Dr Paffetti | applicazione: /Users/runner/Library/Audio/Plug-Ins/Components/Dr Paffetti.component
+6 Dec 2026 10:13:15pm  Kit trovati: /Users/runner/Library/Audio/Plug-Ins/Components/Dr Paffetti.component/Contents/Resources/Samples.drppak
+6 Dec 2026 10:13:15pm  Fill suonati: 290
+6 Dec 2026 10:13:15pm  Kit caricato: STUDIO (16 suoni)
+6 Dec 2026 10:13:15pm  Dr Paffetti 0.3.1 avvio. Formati audio: WAV file, AIFF file, FLAC file, Ogg-Vorbis file, CoreAudio supported file
+6 Dec 2026 10:13:15pm  Eseguibile: /Users/runner/Library/Audio/Plug-Ins/Components/Dr Paffetti.component/Contents/MacOS/Dr Paffetti | applicazione: /Users/runner/Library/Audio/Plug-Ins/Components/Dr Paffetti.component
+6 Dec 2026 10:13:15pm  Kit trovati: /Users/runner/Library/Audio/Plug-Ins/Components/Dr Paffetti.component/Contents/Resources/Samples.drppak
+6 Dec 2026 10:13:15pm  Fill suonati: 290
+6 Dec 2026 10:13:16pm  Kit caricato: STUDIO (16 suoni)
+6 Dec 2026 10:13:16pm  Kit caricato: BLACK PEARL (16 suoni)
+6 Dec 2026 10:13:22pm  Dr Paffetti 0.3.1 avvio. Formati audio: WAV file, AIFF file, FLAC file, Ogg-Vorbis file, CoreAudio supported file
+6 Dec 2026 10:13:22pm  Eseguibile: /Users/runner/work/dr-paffetti/dr-paffetti/build/DrPaffetti_artefacts/Release/VST3/Dr Paffetti.vst3/Contents/MacOS/Dr Paffetti | applicazione: /Users/runner/work/dr-paffetti/dr-paffetti/build/DrPaffetti_artefacts/Release/VST3/Dr Paffetti.vst3
+6 Dec 2026 10:13:22pm  Kit trovati: /Users/runner/work/dr-paffetti/dr-paffetti/build/DrPaffetti_artefacts/Release/VST3/Dr Paffetti.vst3/Contents/Resources/Samples.drppak
+6 Dec 2026 10:13:22pm  Fill suonati: 290
+6 Dec 2026 10:13:22pm  Kit caricato: STUDIO (16 suoni)
+6 Dec 2026 10:13:23pm  Dr Paffetti 0.3.1 avvio. Formati audio: WAV file, AIFF file, FLAC file, Ogg-Vorbis file, CoreAudio supported file
+6 Dec 2026 10:13:23pm  Eseguibile: /Users/runner/work/dr-paffetti/dr-paffetti/build/DrPaffetti_artefacts/Release/VST3/Dr Paffetti.vst3/Contents/MacOS/Dr Paffetti | applicazione: /Users/runner/work/dr-paffetti/dr-paffetti/build/DrPaffetti_artefacts/Release/VST3/Dr Paffetti.vst3
+6 Dec 2026 10:13:23pm  Kit trovati: /Users/runner/work/dr-paffetti/dr-paffetti/build/DrPaffetti_artefacts/Release/VST3/Dr Paffetti.vst3/Contents/Resources/Samples.drppak
+6 Dec 2026 10:13:23pm  Fill suonati: 290
+6 Dec 2026 10:13:24pm  Kit caricato: STUDIO (16 suoni)
+6 Dec 2026 10:13:26pm  Kit caricato: RED ZEP (16 suoni)
+6 Dec 2026 10:13:27pm  Kit caricato: RZ-1 (16 suoni)
+6 Dec 2026 10:13:28pm  Kit caricato: TR-808 (16 suoni)
+6 Dec 2026 10:13:29pm  Kit caricato: BLACK PEARL (16 suoni)
+6 Dec 2026 10:13:29pm  Kit caricato: LINNDRUM (16 suoni)
+6 Dec 2026 10:13:30pm  Kit caricato: CR-78 (16 suoni)
+6 Dec 2026 10:13:30pm  Kit caricato: RED ZEP (16 suoni)
+6 Dec 2026 10:13:31pm  Kit caricato: DRUMTRAKS (16 suoni)
+6 Dec 2026 10:13:32pm  Kit caricato: TR-808 (16 suoni)
+6 Dec 2026 10:13:32pm  Kit caricato: RED ZEP (16 suoni)
+6 Dec 2026 10:13:33pm  Kit caricato: BLACK PEARL (16 suoni)
+6 Dec 2026 10:13:33pm  Kit caricato: CR-78 (16 suoni)
+6 Dec 2026 10:13:45pm  Dr Paffetti 0.3.1 avvio. Formati audio: WAV file, AIFF file, FLAC file, Ogg-Vorbis file, CoreAudio supported file
+6 Dec 2026 10:13:45pm  Eseguibile: /Library/Audio/Plug-Ins/Components/Dr Paffetti.component/Contents/MacOS/Dr Paffetti | applicazione: /Library/Audio/Plug-Ins/Components/Dr Paffetti.component
+6 Dec 2026 10:13:45pm  Kit trovati: /Library/Audio/Plug-Ins/Components/Dr Paffetti.component/Contents/Resources/Samples.drppak
+6 Dec 2026 10:13:45pm  Fill suonati: 290
+6 Dec 2026 10:13:46pm  Kit caricato: STUDIO (16 suoni)
+6 Dec 2026 10:13:46pm  Dr Paffetti 0.3.1 avvio. Formati audio: WAV file, AIFF file, FLAC file, Ogg-Vorbis file, CoreAudio supported file
+6 Dec 2026 10:13:46pm  Eseguibile: /Library/Audio/Plug-Ins/Components/Dr Paffetti.component/Contents/MacOS/Dr Paffetti | applicazione: /Library/Audio/Plug-Ins/Components/Dr Paffetti.component
+6 Dec 2026 10:13:46pm  Kit trovati: /Library/Audio/Plug-Ins/Components/Dr Paffetti.component/Contents/Resources/Samples.drppak
+6 Dec 2026 10:13:46pm  Fill suonati: 290
+6 Dec 2026 10:13:46pm  Kit caricato: STUDIO (16 suoni)
+6 Dec 2026 10:13:47pm  Kit caricato: BLACK PEARL (16 suoni)
+6 Dec 2026 10:13:50pm  Dr Paffetti 0.3.1 avvio. Formati audio: WAV file, AIFF file, FLAC file, Ogg-Vorbis file, CoreAudio supported file
+6 Dec 2026 10:13:50pm  Eseguibile: /Library/Audio/Plug-Ins/VST3/Dr Paffetti.vst3/Contents/MacOS/Dr Paffetti | applicazione: /Library/Audio/Plug-Ins/VST3/Dr Paffetti.vst3
+6 Dec 2026 10:13:50pm  Kit trovati: /Library/Audio/Plug-Ins/VST3/Dr Paffetti.vst3/Contents/Resources/Samples.drppak
+6 Dec 2026 10:13:50pm  Fill suonati: 290
+6 Dec 2026 10:13:50pm  Kit caricato: STUDIO (16 suoni)
+6 Dec 2026 10:13:51pm  Dr Paffetti 0.3.1 avvio. Formati audio: WAV file, AIFF file, FLAC file, Ogg-Vorbis file, CoreAudio supported file
+6 Dec 2026 10:13:51pm  Eseguibile: /Library/Audio/Plug-Ins/VST3/Dr Paffetti.vst3/Contents/MacOS/Dr Paffetti | applicazione: /Library/Audio/Plug-Ins/VST3/Dr Paffetti.vst3
+6 Dec 2026 10:13:51pm  Kit trovati: /Library/Audio/Plug-Ins/VST3/Dr Paffetti.vst3/Contents/Resources/Samples.drppak
+6 Dec 2026 10:13:51pm  Fill suonati: 290
+6 Dec 2026 10:13:52pm  Kit caricato: STUDIO (16 suoni)
+6 Dec 2026 10:13:54pm  Kit caricato: BLACK PEARL (16 suoni)
+6 Dec 2026 10:13:54pm  Kit caricato: RZ-1 (16 suoni)
+6 Dec 2026 10:13:55pm  Kit caricato: LINNDRUM (16 suoni)
+6 Dec 2026 10:13:56pm  Kit caricato: TR-808 (16 suoni)
+6 Dec 2026 10:13:57pm  Kit caricato: STUDIO (16 suoni)
+6 Dec 2026 10:13:57pm  Kit caricato: TR-505 (16 suoni)
+6 Dec 2026 10:13:58pm  Kit caricato: BLACK PEARL (16 suoni)
+6 Dec 2026 10:13:58pm  Kit caricato: CR-8000 (16 suoni)
+6 Dec 2026 10:13:59pm  Kit caricato: DRUMTRAKS (16 suoni)
+6 Dec 2026 10:13:59pm  Kit caricato: TR-808 (16 suoni)
+6 Dec 2026 10:14:00pm  Kit caricato: STUDIO (16 suoni)
+6 Dec 2026 10:15:26pm  Dr Paffetti 0.3.1 avvio. Formati audio: WAV file, AIFF file, FLAC file, Ogg-Vorbis file, CoreAudio supported file
+6 Dec 2026 10:15:26pm  Eseguibile: /Library/Audio/Plug-Ins/VST3/Dr Paffetti.vst3/Contents/MacOS/Dr Paffetti | applicazione: /Library/Audio/Plug-Ins/VST3/Dr Paffetti.vst3
+6 Dec 2026 10:15:26pm  Kit trovati: /Library/Audio/Plug-Ins/VST3/Dr Paffetti.vst3/Contents/Resources/Samples.drppak
+6 Dec 2026 10:15:26pm  Fill suonati: 290
+6 Dec 2026 10:15:27pm  Kit caricato: STUDIO (16 suoni)

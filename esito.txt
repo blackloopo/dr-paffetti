@@ -1,0 +1,4 @@
+commit 10f58ff5f8a5d0a82039ef7524bbe59c63846c0b
+configura=success compila=success kit=success firma=success
+auval=success pluginval=success zip=success
+installer=success prova_installer=success ascolto=success

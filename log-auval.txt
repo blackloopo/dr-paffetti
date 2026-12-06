@@ -1,0 +1,541 @@
+
+    AU Validation Tool
+    Version: 1.10.0 
+    Copyright 2003-2019, Apple Inc. All Rights Reserved.
+    Specify -h (-help) for command options
+
+--------------------------------------------------
+VALIDATING AUDIO UNIT: 'aumu' - 'Drpf' - 'Blkl'
+--------------------------------------------------
+Manufacturer String: Black Loops
+AudioUnit Name: Dr Paffetti
+Component Version: 0.3.1 (0x301)
+
+* * PASS
+--------------------------------------------------
+TESTING OPEN TIMES:
+COLD:
+Time to open AudioUnit:         137.375 ms
+WARM:
+Time to open AudioUnit:         5.060  ms
+This AudioUnit is a version 2 implementation.
+FIRST TIME:
+Time for initialization:        0.024 ms
+
+* * PASS
+--------------------------------------------------
+VERIFYING DEFAULT SCOPE FORMATS:
+Input Scope Bus Configuration:
+ Default Bus Count:0
+
+Output Scope Bus Configuration:
+ Default Bus Count:1
+    Bus Name: Output
+    Default Format: AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+    Has Channel Layouts: 0x650002 0x660002 0x670002 0x6A0002 
+    Default Layout:
+	Tag=0x650002, Num Chan Descs=0
+
+* * PASS
+--------------------------------------------------
+VERIFYING REQUIRED PROPERTIES:
+
+* * PASS
+--------------------------------------------------
+VERIFYING RECOMMENDED PROPERTIES:
+  VERIFYING PROPERTY: Latency
+    PASS
+
+* * PASS
+--------------------------------------------------
+VERIFYING OPTIONAL PROPERTIES:
+  VERIFYING PROPERTY: Tail Time
+    PASS
+  VERIFYING PROPERTY: Bypass Effect
+    PASS
+
+* * PASS
+--------------------------------------------------
+VERIFYING SPECIAL PROPERTIES:
+
+VERIFYING CUSTOM UI
+Cocoa Views Available: 1
+  JUCE_AUCocoaViewClass_6fddebc7d8d45c0a
+    PASS
+
+HAS FACTORY PRESETS
+    ID:   0    Name: Default
+
+VERIFYING CLASS INFO
+    PASS
+
+TESTING HOST CALLBACKS
+    PASS
+
+* * PASS
+--------------------------------------------------
+PUBLISHED PARAMETER INFO:
+
+# # # 46 Global Scope Parameters:
+Parameter ID:3282
+Name: FX
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 15%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:106079
+Name: Key
+Parameter Type: Indexed
+Values: Minimum = OFF, Default = OFF, Maximum = B
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 13
+Value: 0,  String: OFF
+Value: 1,  String: C
+Value: 2,  String: C#
+Value: 3,  String: D
+Value: 4,  String: D#
+Value: 5,  String: E
+Value: 6,  String: F
+Value: 7,  String: F#
+Value: 8,  String: G
+Value: 9,  String: G#
+Value: 10,  String: A
+Value: 11,  String: A#
+Value: 12,  String: B
+  -parameter PASS
+
+Parameter ID:106198
+Name: Kit
+Parameter Type: Indexed
+Values: Minimum = STUDIO, Default = STUDIO, Maximum = MY KIT
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 11
+Value: 0,  String: STUDIO
+Value: 1,  String: BLACK PEARL
+Value: 2,  String: RED ZEP
+Value: 3,  String: TR-808
+Value: 4,  String: LINNDRUM
+Value: 5,  String: CR-78
+Value: 6,  String: DRUMTRAKS
+Value: 7,  String: CR-8000
+Value: 8,  String: RZ-1
+Value: 9,  String: TR-505
+Value: 10,  String: MY KIT
+  -parameter PASS
+
+Parameter ID:3005871
+Name: Auto Fill
+Parameter Type: Indexed
+Values: Minimum = OFF, Default = OFF, Maximum = 32 BAR
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 5
+Value: 0,  String: OFF
+Value: 1,  String: 4 BAR
+Value: 2,  String: 8 BAR
+Value: 3,  String: 16 BAR
+Value: 4,  String: 32 BAR
+  -parameter PASS
+
+Parameter ID:3059471
+Name: Comp
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 35%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3327275
+Name: Pattern Lock
+Parameter Type: Boolean
+Values: Minimum = Off, Default = Off, Maximum = On
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3506395
+Name: Room
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 10%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3575610
+Name: Fill Type
+Parameter Type: Indexed
+Values: Minimum = SNARE ROLL, Default = SNARE ROLL, Maximum = MIX
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 12
+Value: 0,  String: SNARE ROLL
+Value: 1,  String: CLAP ROLL
+Value: 2,  String: TOM RUN
+Value: 3,  String: TOM CLIMB
+Value: 4,  String: TRIBAL
+Value: 5,  String: HAT BURST
+Value: 6,  String: RIDE SWELL
+Value: 7,  String: HOUSE GHOST
+Value: 8,  String: STUTTER
+Value: 9,  String: REVERSE
+Value: 10,  String: DROP
+Value: 11,  String: MIX
+  -parameter PASS
+
+Parameter ID:51337759
+Name: Snare Decay
+Parameter Type: Generic
+Values: Minimum = 10%, Default = FULL, Maximum = FULL
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:58744297
+Name: Snare Level
+Parameter Type: Generic
+Values: Minimum = OFF, Default = 0.0 dB, Maximum = 6.0 dB
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:62907283
+Name: Snare Punch
+Parameter Type: Generic
+Values: Minimum = -100, Default = 0, Maximum = +100
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:94094958
+Name: Build
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 60%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:94842723
+Name: Character
+Parameter Type: Indexed
+Values: Minimum = CLEAN, Default = TAPE, Maximum = VINYL
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 4
+Value: 0,  String: CLEAN
+Value: 1,  String: TAPE
+Value: 2,  String: SP-12
+Value: 3,  String: VINYL
+  -parameter PASS
+
+Parameter ID:95852938
+Name: Drive
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 0%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:109250890
+Name: Scale
+Parameter Type: Indexed
+Values: Minimum = MIN, Default = MIN, Maximum = MAJ
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 2
+Value: 0,  String: MIN
+Value: 1,  String: MAJ
+  -parameter PASS
+
+Parameter ID:109850348
+Name: Sweep
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 0%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:109854462
+Name: Swing
+Parameter Type: Generic
+Values: Minimum = 50%, Default = 50%, Maximum = 75%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:110358814
+Name: Tight
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 85%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:286266607
+Name: Snare
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 50%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:540937479
+Name: Humanize
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 25%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:743057108
+Name: Pad Crash On 1
+Parameter Type: Boolean
+Values: Minimum = Off, Default = On, Maximum = On
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:754141819
+Name: Pad Order
+Parameter Type: Indexed
+Values: Minimum = IN FILA, Default = IN FILA, Maximum = A CASO
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 2
+Value: 0,  String: IN FILA
+Value: 1,  String: A CASO
+  -parameter PASS
+
+Parameter ID:795087210
+Name: Crash On 1
+Parameter Type: Boolean
+Values: Minimum = Off, Default = On, Maximum = On
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:801166734
+Name: Cymbals Tune
+Parameter Type: Generic
+Values: Minimum = -12.0 st, Default = 0.0 st, Maximum = +12.0 st
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:801861521
+Name: Cymbal
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 50%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:910212289
+Name: Toms Decay
+Parameter Type: Generic
+Values: Minimum = 10%, Default = FULL, Maximum = FULL
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:917618827
+Name: Toms Level
+Parameter Type: Generic
+Values: Minimum = OFF, Default = 0.0 dB, Maximum = 6.0 dB
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:921781813
+Name: Toms Punch
+Parameter Type: Generic
+Values: Minimum = -100, Default = 0, Maximum = +100
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1017270648
+Name: Kick Tune
+Parameter Type: Generic
+Values: Minimum = -12.0 st, Default = 0.0 st, Maximum = +12.0 st
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1041119974
+Name: Length
+Parameter Type: Indexed
+Values: Minimum = 1/2 BAR, Default = 1 BAR, Maximum = 2 BAR
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 3
+Value: 0,  String: 1/2 BAR
+Value: 1,  String: 1 BAR
+Value: 2,  String: 2 BAR
+  -parameter PASS
+
+Parameter ID:1198585060
+Name: Cymbals Decay
+Parameter Type: Generic
+Values: Minimum = 10%, Default = FULL, Maximum = FULL
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1205991598
+Name: Cymbals Level
+Parameter Type: Generic
+Values: Minimum = OFF, Default = 0.0 dB, Maximum = 6.0 dB
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1210154584
+Name: Cymbals Punch
+Parameter Type: Generic
+Values: Minimum = -100, Default = 0, Maximum = +100
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1249074419
+Name: Snare Tune
+Parameter Type: Generic
+Values: Minimum = -12.0 st, Default = 0.0 st, Maximum = +12.0 st
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1276780049
+Name: Toms Tune
+Parameter Type: Generic
+Values: Minimum = -12.0 st, Default = 0.0 st, Maximum = +12.0 st
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1279321878
+Name: Toms
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 50%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1336600346
+Name: Volume
+Parameter Type: Generic
+Values: Minimum = -30.0 dB, Default = 0.0 dB, Maximum = 6.0 dB
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1340113122
+Name: Pad Auto
+Parameter Type: Indexed
+Values: Minimum = OFF, Default = OFF, Maximum = 32 BAR
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+Parameter has Value Strings
+Num Strings = 5
+Value: 0,  String: OFF
+Value: 1,  String: 4 BAR
+Value: 2,  String: 8 BAR
+Value: 3,  String: 16 BAR
+Value: 4,  String: 32 BAR
+  -parameter PASS
+
+Parameter ID:1426872738
+Name: Kick
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 40%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1455355450
+Name: Kick Decay
+Parameter Type: Generic
+Values: Minimum = 10%, Default = FULL, Maximum = FULL
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1462761988
+Name: Kick Level
+Parameter Type: Generic
+Values: Minimum = OFF, Default = 0.0 dB, Maximum = 6.0 dB
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1466924974
+Name: Kick Punch
+Parameter Type: Generic
+Values: Minimum = -100, Default = 0, Maximum = +100
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1468521730
+Name: Perc
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 50%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1552717032
+Name: Density
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 60%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:1851566276
+Name: Reverse Crash
+Parameter Type: Boolean
+Values: Minimum = Off, Default = Off, Maximum = On
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:2065539603
+Name: Variation
+Parameter Type: Generic
+Values: Minimum = 0%, Default = 40%, Maximum = 100%
+Flags: Values Have Strings, High Resolution, Can Ramp, Readable, Writable 
+  -parameter PASS
+
+Testing that parameters retain value across reset and initialization
+  PASS
+
+* * PASS
+--------------------------------------------------
+FORMAT TESTS:
+
+Reported Channel Capabilities (explicit):
+      [0, 2]  
+
+No Input, Output Chans:
+0-1   0-2   0-4   0-5   0-6   0-7   0-8
+      X                                   
+
+# # AudioChannelLayouts (4), Output Scope:
+ChannelLayout is Writable: T
+The Unit publishes the following Channel Layouts:
+  0x650002, 0x660002, 0x670002, 0x6A0002, 
+
+Is Audio Channel Layout Available:
+Mono    Stereo  Binau.  AU_4    Ambi.   AU_5    AU_5_0  AU_6    AU_6_0  AU_7_0  AU_7_0F AU_8    AU_5_1  AU_6_1  AU_7_1  AU_7_1F 
+        X       X                                                                                                               
+
+Current Format:AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Current Format Tag = 0x650002, New Format Tag = 0x650002, Successsful
+
+Current Format:AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Current Format Tag = 0x650002, New Format Tag = 0x6A0002, Successsful
+
+* * PASS
+--------------------------------------------------
+RENDER TESTS:
+
+Output Format: AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Render Test at 512 frames
+Slicing Render Test at 64 frames
+  PASS
+
+
+Render Test at 64 frames, sample rate: 22050 Hz
+Render Test at 137 frames, sample rate: 96000 Hz
+Render Test at 4096 frames, sample rate: 48000 Hz
+Render Test at 4096 frames, sample rate: 192000 Hz
+Render Test at 4096 frames, sample rate: 11025 Hz
+Render Test at 512 frames, sample rate: 44100 Hz
+  PASS
+
+Bad Max Frames - Render should fail
+  PASS
+
+Checking parameter setting
+Using AudioUnitSetParameter
+Using AudioUnitScheduleParameter
+  PASS
+
+Checking ramped parameter scheduling
+  PASS
+
+Test MIDI
+  PASS
+
+* * PASS
+--------------------------------------------------
+AU VALIDATION SUCCEEDED.
+--------------------------------------------------
