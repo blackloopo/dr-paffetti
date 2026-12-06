@@ -50,6 +50,7 @@ int main (int argc, char** argv)
         for (int ch = 0; ch < 2; ++ch) rec.copyFrom (ch, b * 512, buf, ch, 0, 512);
     }
     std::cout << "Audio: picco " << peak << ", blocchi con suono " << sound << "/" << blocks << (nan ? " NaN!" : "") << "\n";
+    if (peak < 0.01f) { std::cout << "SILENZIO: il plugin non suona\n"; return 2; }
     {
         juce::WavAudioFormat w; auto f = out.getChildFile ("host_8bar.wav"); f.deleteFile();
         std::unique_ptr<juce::OutputStream> os (f.createOutputStream());

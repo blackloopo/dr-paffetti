@@ -33,6 +33,9 @@ public:
 
     juce::AudioFormatManager formats;
 
+    // registro di diagnosi: ~/Library/Application Support/Black Loops/Dr Paffetti/registro.txt
+    static void log (const juce::String& line);
+
     static void finishKit (KitData& k);          // crash al contrario, intonazione stimata
     static float estimatePitch (const Sample& s);
 

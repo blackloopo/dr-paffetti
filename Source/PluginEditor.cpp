@@ -287,6 +287,19 @@ void FillScreen::paint (juce::Graphics& g)
         pixelText (g, "LOCKED", lr, 7.0f, pal::bg, juce::Justification::centred);
     }
     if (rf == nullptr) { pixelText (g, "...", in, 10.0f, pal::tan, juce::Justification::centred); return; }
+    {
+        bool any = false;
+        if (rf->sound.kit != nullptr) for (auto& sl : rf->sound.kit->slots) if (! sl.empty()) any = true;
+        if (! any)
+        {
+            auto w = in.withSizeKeepingCentre (in.getWidth() - 40, 90);
+            g.setColour (pal::red); g.fillRect (w);
+            pixelText (g, "KIT NON TROVATI", w.removeFromTop (44), 12.0f, pal::cream, juce::Justification::centred);
+            g.setFont (RetroFonts::vt (17.0f)); g.setColour (pal::cream);
+            g.drawText ("Dettagli in: Libreria/Application Support/Black Loops/Dr Paffetti/registro.txt", w, juce::Justification::centred, false);
+            return;
+        }
+    }
 
     in.removeFromTop (6);
     auto waveArea = in.removeFromBottom (54);

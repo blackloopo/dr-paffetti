@@ -13,10 +13,28 @@ const juce::StringArray& KitLibrary::factoryNames()
     return a;
 }
 
+void KitLibrary::log (const juce::String& line)
+{
+    static juce::CriticalSection cs;
+    const juce::ScopedLock sl (cs);
+    auto dir = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
+#if JUCE_MAC
+                   .getChildFile ("Application Support")
+#endif
+                   .getChildFile ("Black Loops").getChildFile ("Dr Paffetti");
+    dir.createDirectory();
+    auto f = dir.getChildFile ("registro.txt");
+    if (f.getSize() > 200000) f.deleteFile();
+    f.appendText (juce::Time::getCurrentTime().toString (true, true) + "  " + line + "\n");
+}
+
 KitLibrary::KitLibrary()
 {
     formats.registerBasicFormats();
+    juce::StringArray fm; for (auto* af : formats) fm.add (af->getFormatName());
+    log ("Dr Paffetti " + juce::String (JucePlugin_VersionString) + " avvio. Formati audio: " + fm.joinIntoString (", "));
     locate();
+    log (hasPack() ? "Kit trovati: " + location : "KIT NON TROVATI");
 }
 
 // Samples.drppak: "DRPPAK1\n" + lunghezza indice (8 byte) + indice JSON + dati FLAC uno dopo l'altro
@@ -25,13 +43,27 @@ void KitLibrary::locate()
     juce::Array<juce::File> cands;
     auto env = juce::SystemStats::getEnvironmentVariable ("DRP_PACK", {});
     if (env.isNotEmpty()) cands.add (juce::File (env));
-    auto f = juce::File::getSpecialLocation (juce::File::currentExecutableFile);
-    for (int i = 0; i < 6; ++i)
+    // il bundle del plugin (.vst3 / .component): Contents/Resources/Samples.drppak
+    for (auto start : { juce::File::getSpecialLocation (juce::File::currentExecutableFile),
+                        juce::File::getSpecialLocation (juce::File::currentApplicationFile) })
     {
-        f = f.getParentDirectory();
-        cands.add (f.getChildFile ("Resources").getChildFile ("Samples.drppak"));
-        cands.add (f.getChildFile ("Samples.drppak"));
+        auto f = start;
+        cands.add (f.getChildFile ("Contents").getChildFile ("Resources").getChildFile ("Samples.drppak"));
+        for (int i = 0; i < 6; ++i)
+        {
+            f = f.getParentDirectory();
+            cands.add (f.getChildFile ("Resources").getChildFile ("Samples.drppak"));
+            cands.add (f.getChildFile ("Samples.drppak"));
+        }
     }
+    // posizioni standard dei plugin (se il percorso del bundle non si riesce a sapere)
+    for (auto base : { juce::File ("/Library/Audio/Plug-Ins"), juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Library/Audio/Plug-Ins") })
+    {
+        cands.add (base.getChildFile ("VST3/Dr Paffetti.vst3/Contents/Resources/Samples.drppak"));
+        cands.add (base.getChildFile ("Components/Dr Paffetti.component/Contents/Resources/Samples.drppak"));
+    }
+    log ("Eseguibile: " + juce::File::getSpecialLocation (juce::File::currentExecutableFile).getFullPathName()
+         + " | applicazione: " + juce::File::getSpecialLocation (juce::File::currentApplicationFile).getFullPathName());
     for (auto base : { juce::File::getSpecialLocation (juce::File::commonApplicationDataDirectory),
                        juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory) })
         cands.add (base.getChildFile ("Application Support/Black Loops/Dr Paffetti/Samples.drppak"));
@@ -88,8 +120,13 @@ SamplePtr KitLibrary::loadPacked (const juce::String& name)
         if (it == offsets.end()) return nullptr;
         auto fis = std::make_unique<juce::FileInputStream> (packFile);
         if (! fis->openedOk()) return nullptr;
-        auto sub = std::make_unique<juce::SubregionStream> (fis.release(), dataStart + it->second.first, it->second.second, true);
-        return decode (std::move (sub), name, 8.0);
+        // il FLAC si legge tutto in memoria (più sicuro con tutti i lettori audio)
+        fis->setPosition (dataStart + it->second.first);
+        juce::MemoryBlock mb;
+        if (fis->readIntoMemoryBlock (mb, (ssize_t) it->second.second) != (size_t) it->second.second) return nullptr;
+        auto s = decode (std::make_unique<juce::MemoryInputStream> (std::move (mb)), name, 8.0);
+        if (s == nullptr) log ("Non riesco a leggere " + name);
+        return s;
     }
     if (folder.isDirectory())
         return decode (folder.getChildFile (name).createInputStream(), name, 8.0);
@@ -221,6 +258,8 @@ KitPtr KitLibrary::loadFactory (int index)
                 }
         }
         finishKit (*k);
+        int filled = 0; for (auto& sl : k->slots) if (! sl.empty()) ++filled;
+        log ("Kit caricato: " + k->name + " (" + juce::String (filled) + " suoni)");
         // al massimo 3 kit in memoria
         if (cache.size() >= 3) cache.erase (cache.begin());
         cache[index] = k;

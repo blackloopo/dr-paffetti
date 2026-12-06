@@ -117,6 +117,20 @@ jobs:
           ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --timeout-ms 120000 \
             "/Library/Audio/Plug-Ins/VST3/Dr Paffetti.vst3" 2>&1 | tee log-pluginval-installato.txt
 
+      - name: Test d'ascolto (il plugin installato deve suonare)
+        id: listen
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          exec > >(tee log-ascolto.txt) 2>&1
+          cmake -S Tests/host -B hostbuild -DJUCE_DIR="$PWD/JUCE" -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build hostbuild --config Release -j 3 > /dev/null
+          H=$(find hostbuild -type f -name DRPHost -perm -u+x | head -1)
+          "$H" "/Library/Audio/Plug-Ins/VST3/Dr Paffetti.vst3" "$PWD"
+          echo "--- registro del plugin"
+          cat ~/Library/"Application Support"/"Black Loops"/"Dr Paffetti"/registro.txt || echo "nessun registro"
+
       - name: Prepara gli zip
         id: zip
         run: |
@@ -140,6 +154,7 @@ jobs:
         run: |
           mkdir -p out
           cp log-*.txt out/ 2>/dev/null
+          cp host_8bar.wav out/ 2>/dev/null || true
           [ -f Dr_Paffetti_mac.zip ] || echo "zip non creato" > out/ERRORE.txt
           # i file del plugin superano i 100 MB (limite dei rami git): vanno in una Release
           VER=$(grep -m1 -oE 'project\(DrPaffetti VERSION [0-9.]+' CMakeLists.txt | grep -oE '[0-9.]+$')
@@ -153,7 +168,7 @@ jobs:
             echo "commit ${{ github.sha }}"
             echo "configura=${{ steps.cfg.outcome }} compila=${{ steps.build.outcome }} kit=${{ steps.pack.outcome }} firma=${{ steps.sign.outcome }}"
             echo "auval=${{ steps.auval.outcome }} pluginval=${{ steps.pluginval.outcome }} zip=${{ steps.zip.outcome }}"
-            echo "installer=${{ steps.pkg.outcome }} prova_installer=${{ steps.pkgtest.outcome }}"
+            echo "installer=${{ steps.pkg.outcome }} prova_installer=${{ steps.pkgtest.outcome }} ascolto=${{ steps.listen.outcome }}"
           } > out/esito.txt
           cd out
           git init -q -b builds
