@@ -4,12 +4,25 @@
 #include "Renderer.h"
 #include "Kits.h"
 #include "SampleScanner.h"
+#include "PlayedFills.h"
+#include "AudioFills.h"
 #include <atomic>
 #include <memory>
+#include <map>
 
 #ifndef DRP_VERSION
  #define DRP_VERSION "0.1.0"
 #endif
+
+constexpr int NUM_PADS = 12, AUDITION_PAD = 12, FIRST_PAD_NOTE = 12;   // pad sulle note C-1 .. B-1
+
+struct PadSource { int type = 0; juce::String ref; };    // 0 vuoto, 1 fill suonato (id), 2 tuo fill WAV (percorso)
+struct PadBank
+{
+    std::array<std::shared_ptr<drp::RenderedFill>, NUM_PADS + 1> pads;
+    std::array<juce::String, NUM_PADS + 1> names;
+    uint32_t auditionSerial = 0;
+};
 
 class DrPaffettiProcessor : public juce::AudioProcessor,
                             private juce::AudioProcessorValueTreeState::Listener
@@ -77,6 +90,20 @@ public:
     drp::SampleScanner::UserKit getUserKit() const { const juce::ScopedLock sl (userLock); return userKit; }
     drp::KitPtr getShownKit() const { auto rf = getCurrent(); return rf != nullptr ? rf->sound.kit : nullptr; }
 
+    // ---- fill pronti e pad ----
+    drp::PlayedFillLibrary played;
+    void setPad (int pad, PadSource src);
+    PadSource getPad (int pad) const { const juce::ScopedLock sl (padLock); return padSrc[(size_t) pad]; }
+    void auditionSource (PadSource src);                 // ascolta un fill del browser
+    void playPad (int pad) { pendingPadPlay.store (pad); }
+    std::shared_ptr<PadBank> getPads() const { return std::atomic_load (&padBank); }
+    int getPlayingPad() const { return playingPad.load(); }
+    float getPadProgress() const { return padProgress.load(); }
+    juce::File writePadAudio (int pad);
+    juce::File writePadMidi (int pad);
+    std::atomic<int> selectedPad { 0 };
+    void renderPads();
+
 private:
     void parameterChanged (const juce::String& id, float v) override;
     void markDirty() { dirty.store (true); }
@@ -95,6 +122,16 @@ private:
     bool userKitDirty = true;
     juce::CriticalSection userLock;
     drp::KitPtr resolveKit();
+
+    std::array<PadSource, NUM_PADS + 1> padSrc;
+    mutable juce::CriticalSection padLock;
+    std::atomic<bool> padsDirty { true };
+    std::atomic<uint32_t> auditionCounter { 0 };
+    std::shared_ptr<PadBank> padBank;
+    std::vector<std::shared_ptr<PadBank>> padGraveyard;
+    std::map<juce::String, std::shared_ptr<drp::AudioFill>> wavCache;
+    juce::File writeMidiFrom (const drp::RenderedFill& rf, const juce::String& name);
+    juce::File writeAudioFrom (const drp::RenderedFill& rf, const juce::String& name);
 
     std::shared_ptr<drp::RenderedFill> current;
     std::vector<std::shared_ptr<drp::RenderedFill>> graveyard;
@@ -118,6 +155,14 @@ private:
     std::atomic<double> hostBpm { 124.0 }, sampleRateA { 48000.0 };
     std::atomic<bool> hostPlaying { false };
     std::atomic<float> level { 0.0f };
+    struct Player { int pad = -1; int pos = 0; };
+    std::array<Player, 4> players;
+    std::shared_ptr<PadBank> audioPads;
+    std::atomic<int> pendingPadPlay { -1 }, playingPad { -1 };
+    std::atomic<float> padProgress { 0.0f };
+    uint32_t lastAuditionPlayed = 0;
+    double padAutoStartedK = -1.0e9;
+    void startPlayer (int pad, int offset);
 
     JUCE_DECLARE_WEAK_REFERENCEABLE (DrPaffettiProcessor)
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DrPaffettiProcessor)

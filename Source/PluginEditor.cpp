@@ -434,14 +434,20 @@ void DragTile::paint (juce::Graphics& g)
     in.removeFromLeft (6);
     pixelText (g, isAudio ? "DRAG AUDIO" : "DRAG MIDI", in.removeFromTop (in.getHeight() / 2 + 2), 8.0f, c);
     g.setFont (RetroFonts::vt (15.0f)); g.setColour (pal::tan);
-    g.drawText (status.isNotEmpty() ? status : (isAudio ? juce::String ("WAV 24 bit nella traccia") : juce::String ("clip nella traccia")), in, juce::Justification::centredLeft, false);
+    g.drawText (status.isNotEmpty() ? status : (isAudio ? juce::String ("WAV nella traccia") : juce::String ("clip nella traccia")), in, juce::Justification::centredLeft, false);
+}
+
+juce::File DragTile::makeFile()
+{
+    if (forPads) return isAudio ? proc.writePadAudio (proc.selectedPad.load()) : proc.writePadMidi (proc.selectedPad.load());
+    return isAudio ? proc.writeAudioFile() : proc.writeMidiFile();
 }
 
 void DragTile::mouseDrag (const juce::MouseEvent& e)
 {
     if (dragging || e.getDistanceFromDragStart() < 6) return;
     dragging = true;
-    auto f = isAudio ? proc.writeAudioFile() : proc.writeMidiFile();
+    auto f = makeFile();
     if (f.existsAsFile())
     {
         status = "trascina...";
@@ -457,8 +463,9 @@ void DragTile::mouseUp (const juce::MouseEvent& e)
     if (! dragging && e.getDistanceFromDragStart() < 6)
     {
         // clic semplice: salva il file e lo mostra nel Finder
-        auto f = isAudio ? proc.writeAudioFile() : proc.writeMidiFile();
+        auto f = makeFile();
         if (f.existsAsFile()) { f.revealToUser(); status = "salvato"; repaint(); }
+        else if (forPads && ! isAudio) { status = "MIDI solo per i fill suonati"; repaint(); }
     }
     dragging = false;
 }
@@ -690,7 +697,7 @@ static void drawDoctor (juce::Graphics& g, int x0, int y0, int px)
 MainPanel::MainPanel (DrPaffettiProcessor& p)
     : proc (p), typeGrid (p.apvts), screen (p),
       length (p.apvts, "length", { "1/2 BAR", "1 BAR", "2 BAR" }, pal::yellow),
-      color (p.apvts, "color", { "CLEAN", "TAPE", "SP-12" }, pal::orange),
+      color (p.apvts, "color", { "CLEAN", "TAPE", "SP-12", "VINYL" }, pal::orange),
       key (p.apvts, "key", { "OFF", "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }, pal::aqua),
       scale (p.apvts, "scale", { "MIN", "MAJ" }, pal::aqua),
       autoFill (p.apvts, "auto", { "OFF", "4 BAR", "8 BAR", "16 BAR", "32 BAR" }, pal::green),
@@ -712,8 +719,8 @@ MainPanel::MainPanel (DrPaffettiProcessor& p)
     const char* mixL[5] = { "SNARE", "TOMS", "PERC", "CYMBAL", "KICK" };
     const juce::Colour mixC[5] = { pal::yellow, pal::orange, pal::green, pal::aqua, pal::cream };
     for (int i = 0; i < 5; ++i) mixK[(size_t) i] = mk (mixIds[i], mixL[i], mixC[i]);
-    const char* masIds[5] = { "drive", "room", "sweep", "groove", "volume" };
-    const char* masL[5] = { "DRIVE", "ROOM", "SWEEP", "GROOVE", "VOLUME" };
+    const char* masIds[5] = { "drive", "comp", "room", "sweep", "volume" };
+    const char* masL[5] = { "DRIVE", "COMP", "ROOM", "SWEEP", "VOLUME" };
     for (int i = 0; i < 5; ++i) masterK[(size_t) i] = mk (masIds[i], masL[i], pal::cream);
     const char* gp[4] = { "sn", "tm", "cy", "kk" };
     const juce::Colour gc[4] = { pal::yellow, pal::orange, pal::aqua, pal::cream };
@@ -797,9 +804,9 @@ void MainPanel::resized()
             shapeK[(size_t) i]->setBounds (r.getX() + (i % 3) * kw + (kw - 70) / 2, r.getY() + (i / 3) * 86, 70, 80);
         auto lr = r.withTrimmedTop (180);
         length.setBounds (lr.getX() + 64, lr.getY() + 2, length.preferredWidth(), 22);
-        kitSel.setBounds (lr.getX() + 64, lr.getY() + 32, lr.getWidth() - 70, 26);
+        kitSel.setBounds (lr.getX() + 64, lr.getY() + 32, lr.getWidth() - 70 - 104, 26);
+        samplesB.setBounds (kitSel.getRight() + 6, lr.getY() + 30, 98, 30);
         color.setBounds (lr.getX() + 64, lr.getY() + 66, color.preferredWidth(), 22);
-        samplesB.setBounds (color.getRight() + 8, lr.getY() + 62, lr.getRight() - color.getRight() - 12, 30);
     }
     // riga 2: azioni
     const int ay = 404;
@@ -836,12 +843,12 @@ void MainPanel::resized()
 }
 
 // ======================= editor =======================
-DrPaffettiEditor::DrPaffettiEditor (DrPaffettiProcessor& p) : juce::AudioProcessorEditor (p), panel (p)
+DrPaffettiEditor::DrPaffettiEditor (DrPaffettiProcessor& p) : juce::AudioProcessorEditor (p), root (p)
 {
     setLookAndFeel (&lnf);
     setOpaque (true);
-    addAndMakeVisible (panel);
-    panel.setBounds (0, 0, MainPanel::W, MainPanel::H);
+    addAndMakeVisible (root);
+    root.setBounds (0, 0, MainPanel::W, MainPanel::H);
     constrainer.setFixedAspectRatio ((double) MainPanel::W / MainPanel::H);
     constrainer.setSizeLimits (MainPanel::W * 6 / 10, MainPanel::H * 6 / 10, MainPanel::W * 2, MainPanel::H * 2);
     setConstrainer (&constrainer);
@@ -856,5 +863,465 @@ void DrPaffettiEditor::paint (juce::Graphics& g) { g.fillAll (pal::body); }
 void DrPaffettiEditor::resized()
 {
     const float s = (float) getWidth() / (float) MainPanel::W;
-    panel.setTransform (juce::AffineTransform::scale (s));
+    root.setTransform (juce::AffineTransform::scale (s));
+}
+
+// ======================= pagina FILL =======================
+void drpText (juce::Graphics& g, const juce::String& t, juce::Rectangle<int> r, float size, juce::Colour c, juce::Justification j)
+{
+    pixelText (g, t, r, size, c, j);
+}
+
+static juce::Colour styleColour (const juce::String& st)
+{
+    if (st == "FUNK") return pal::yellow;
+    if (st == "AFRO") return pal::orange;
+    if (st == "LATIN") return pal::red;
+    if (st == "SOUL") return pal::aqua;
+    if (st == "NOLA") return pal::green;
+    if (st == "HIP HOP") return pal::cream;
+    if (st == "GOSPEL") return pal::tan;
+    return pal::green;   // i tuoi fill
+}
+
+static juce::String lenText (double beats)
+{
+    if (beats <= 2.01) return "1/2 BAR";
+    if (beats <= 4.01) return "1 BAR";
+    if (beats <= 8.01) return "2 BAR";
+    return juce::String (beats / 4.0, 1) + " BAR";
+}
+
+// ---------------------------------------------------------------- elenco dei fill
+FillList::FillList (DrPaffettiProcessor& p) : proc (p)
+{
+    list.setModel (this);
+    list.setRowHeight (24);
+    list.setColour (juce::ListBox::backgroundColourId, pal::screen);
+    list.setColour (juce::ListBox::outlineColourId, pal::edge);
+    list.getVerticalScrollBar().setColour (juce::ScrollBar::thumbColourId, pal::orange.withAlpha (0.7f));
+    addAndMakeVisible (list);
+    addAndMakeVisible (toPadB);
+    addAndMakeVisible (addB);
+    toPadB.onClick = [this] { loadSelectedIntoPad(); };
+    addB.onClick = [this]
+    {
+        chooser = std::make_unique<juce::FileChooser> ("Scegli una cartella con i tuoi fill (e one-shot)", juce::File(), "");
+        chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
+                              [this] (const juce::FileChooser& fc) { auto d = fc.getResult(); if (d.isDirectory()) proc.startScan (d); });
+    };
+    refresh();
+    startTimerHz (2);
+}
+
+juce::Rectangle<int> FillList::styleCell (int i) const
+{
+    // 2 righe: ALL FUNK AFRO LATIN SOUL / NOLA HIP HOP GOSPEL MY FILLS
+    const int perRow = 5, w = (getWidth() - 4 * 4) / perRow, h = 22;
+    const int row = i < 5 ? 0 : 1, col = i < 5 ? i : i - 5;
+    return { col * (w + 4), row * (h + 5), w, h };
+}
+
+juce::Rectangle<int> FillList::lenCell (int i) const
+{
+    const int w = 74, h = 22;
+    return { i * (w + 4), 58, w, h };
+}
+
+void FillList::resized()
+{
+    auto r = getLocalBounds();
+    r.removeFromTop (88);
+    auto bottom = r.removeFromBottom (34);
+    list.setBounds (r.withTrimmedBottom (6));
+    toPadB.setBounds (bottom.removeFromLeft (150));
+    addB.setBounds (bottom.removeFromRight (130));
+}
+
+void FillList::paint (juce::Graphics& g)
+{
+    const auto& styles = PlayedFillLibrary::styles();
+    for (int i = 0; i < styles.size(); ++i)
+    {
+        auto c = styleCell (i);
+        const bool on = i == style;
+        const auto col = i == 0 ? pal::cream : styleColour (styles[i]);
+        g.setColour (pal::edge); g.fillRect (c.translated (0, 2));
+        g.setColour (on ? col : pal::panel); g.fillRect (c);
+        g.setColour (on ? col.brighter (0.3f) : col.withAlpha (0.5f)); g.drawRect (c, 2);
+        pixelText (g, styles[i], c, 6.5f, on ? pal::bg : col, juce::Justification::centred);
+    }
+    const char* lens[4] = { "TUTTI", "1/2 BAR", "1 BAR", "2 BAR" };
+    for (int i = 0; i < 4; ++i)
+    {
+        auto c = lenCell (i);
+        const bool on = i == len;
+        g.setColour (pal::edge); g.fillRect (c.translated (0, 2));
+        g.setColour (on ? pal::aqua : pal::panel); g.fillRect (c);
+        g.setColour (on ? pal::aqua.brighter (0.3f) : pal::rim.brighter (0.3f)); g.drawRect (c, 2);
+        pixelText (g, lens[i], c, 6.5f, on ? pal::bg : pal::tan, juce::Justification::centred);
+    }
+    g.setFont (RetroFonts::vt (16.0f)); g.setColour (pal::tan);
+    g.drawText (juce::String (items.size()) + " fill", getLocalBounds().withTrimmedTop (58).withHeight (22).withTrimmedLeft (lenCell (3).getRight() + 8),
+                juce::Justification::centredRight, false);
+    if (style == PlayedFillLibrary::styles().size() - 1 && items.isEmpty())
+    {
+        g.setFont (RetroFonts::vt (18.0f)); g.setColour (pal::cream);
+        g.drawFittedText (proc.scanner.scanning.load() ? juce::String ("Sto esaminando la cartella...")
+                                                       : juce::String ("Nessun tuo fill ancora.\nADD FOLDER: scegli la cartella dei tuoi fill WAV.\nRiconosco i file con fill, roll, transition nel nome\n(o nella cartella) e li porto a tempo."),
+                          list.getBounds().reduced (16), juce::Justification::centred, 5);
+    }
+}
+
+void FillList::mouseDown (const juce::MouseEvent& e)
+{
+    for (int i = 0; i < PlayedFillLibrary::styles().size(); ++i)
+        if (styleCell (i).contains (e.getPosition())) { style = i; refresh(); repaint(); return; }
+    for (int i = 0; i < 4; ++i)
+        if (lenCell (i).contains (e.getPosition())) { len = i; refresh(); repaint(); return; }
+}
+
+void FillList::refresh()
+{
+    items.clear();
+    const auto& styles = PlayedFillLibrary::styles();
+    const bool mine = style == styles.size() - 1;
+    auto lenOk = [this] (double beats)
+    {
+        if (len == 0) return true;
+        if (len == 1) return beats <= 2.01;
+        if (len == 2) return beats > 2.01 && beats <= 4.01;
+        return beats > 4.01;
+    };
+    if (! mine)
+        for (int i = 0; i < proc.played.size(); ++i)
+        {
+            auto* f = proc.played.get (i);
+            if (style != 0 && f->style != styles[style]) continue;
+            if (! lenOk (f->beats)) continue;
+            items.add ({ 1, f->id, f->displayName(), lenText (f->beats), f->kind });
+        }
+    if (mine || style == 0)
+        for (auto& af : proc.scanner.audioFills())
+        {
+            if (! lenOk (af.beats)) continue;
+            items.add ({ 2, af.path, juce::File (af.path).getFileNameWithoutExtension(), lenText (af.beats), juce::String (juce::roundToInt (af.bpm)) + " BPM" });
+        }
+    list.updateContent();
+    list.repaint();
+}
+
+void FillList::timerCallback()
+{
+    const int n = (int) proc.scanner.audioFills().size();
+    if (n != lastUserCount) { lastUserCount = n; refresh(); repaint(); }
+}
+
+void FillList::paintListBoxItem (int row, juce::Graphics& g, int w, int h, bool selected)
+{
+    if (row < 0 || row >= items.size()) return;
+    const auto& it = items.getReference (row);
+    auto r = juce::Rectangle<int> (0, 0, w, h);
+    g.setColour (selected ? pal::orange.withAlpha (0.35f) : (row % 2 ? pal::rim.withAlpha (0.18f) : juce::Colours::transparentBlack));
+    g.fillRect (r);
+    const auto col = it.type == 2 ? pal::green : styleColour (it.name.upToFirstOccurrenceOf (" ", false, false) == "HIP" ? juce::String ("HIP HOP") : it.name.upToFirstOccurrenceOf (" ", false, false));
+    g.setColour (col); g.fillRect (r.removeFromLeft (4).reduced (0, 3));
+    r.removeFromLeft (6);
+    g.setFont (RetroFonts::vt (18.0f));
+    g.setColour (pal::cream);
+    g.drawText (it.name, r.removeFromLeft (w - 170), juce::Justification::centredLeft, true);
+    g.setColour (pal::aqua);
+    g.drawText (it.len, r.removeFromLeft (70), juce::Justification::centredLeft, false);
+    g.setColour (pal::tan);
+    g.drawText (it.kind, r, juce::Justification::centredLeft, false);
+}
+
+void FillList::listBoxItemClicked (int row, const juce::MouseEvent&)
+{
+    if (row < 0 || row >= items.size()) return;
+    proc.auditionSource ({ items[row].type, items[row].ref });
+}
+
+void FillList::listBoxItemDoubleClicked (int row, const juce::MouseEvent&)
+{
+    list.selectRow (row);
+    loadSelectedIntoPad();
+}
+
+void FillList::loadSelectedIntoPad()
+{
+    const int row = list.getSelectedRow();
+    if (row < 0 || row >= items.size()) return;
+    const int pad = proc.selectedPad.load();
+    proc.setPad (pad, { items[row].type, items[row].ref });
+    // si passa al pad dopo, così si riempiono in fila
+    proc.selectedPad.store ((pad + 1) % NUM_PADS);
+    if (onPadsChanged) onPadsChanged();
+}
+
+// ---------------------------------------------------------------- pad
+static juce::String padNoteName (int pad)
+{
+    static const char* n[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+    return juce::String (n[pad % 12]) + "-1";
+}
+
+PadGrid::PadGrid (DrPaffettiProcessor& p) : proc (p) { startTimerHz (20); }
+
+juce::Rectangle<int> PadGrid::cell (int i) const
+{
+    const int cols = 4, rowsN = 3, gap = 10;
+    const int w = (getWidth() - gap * (cols - 1)) / cols, h = (getHeight() - gap * (rowsN - 1)) / rowsN;
+    return { (i % cols) * (w + gap), (i / cols) * (h + gap), w, h };
+}
+
+int PadGrid::padAt (juce::Point<int> pt) const
+{
+    for (int i = 0; i < NUM_PADS; ++i) if (cell (i).contains (pt)) return i;
+    return -1;
+}
+
+void PadGrid::paint (juce::Graphics& g)
+{
+    auto bank = proc.getPads();
+    const int sel = proc.selectedPad.load(), playing = proc.getPlayingPad();
+    for (int i = 0; i < NUM_PADS; ++i)
+    {
+        auto c = cell (i);
+        const auto src = proc.getPad (i);
+        const bool has = src.type != 0;
+        juce::String name = bank != nullptr ? bank->names[(size_t) i] : juce::String();
+        juce::String st = name.upToFirstOccurrenceOf (" ", false, false);
+        if (st == "HIP") st = "HIP HOP";
+        const auto col = ! has ? pal::rim : (src.type == 2 ? pal::green : styleColour (st));
+        g.setColour (pal::edge); g.fillRoundedRectangle (c.toFloat().translated (0, 4), 6.0f);
+        g.setColour (has ? col.withAlpha (i == playing ? 0.9f : 0.28f) : pal::screen);
+        g.fillRoundedRectangle (c.toFloat(), 6.0f);
+        g.setColour (i == sel ? pal::cream : col.withAlpha (0.8f));
+        g.drawRoundedRectangle (c.toFloat().reduced (1.5f), 6.0f, i == sel ? 3.0f : 2.0f);
+        auto in = c.reduced (10, 8);
+        auto top = in.removeFromTop (16);
+        pixelText (g, juce::String (i + 1), top, 9.0f, i == playing ? pal::bg : col, juce::Justification::centredLeft);
+        g.setFont (RetroFonts::vt (16.0f)); g.setColour (i == playing ? pal::bg : pal::tan);
+        g.drawText (padNoteName (i), top, juce::Justification::centredRight, false);
+        if (has && name.isNotEmpty())
+        {
+            g.setFont (RetroFonts::vt (18.0f)); g.setColour (i == playing ? pal::bg : pal::cream);
+            g.drawFittedText (name, in.removeFromTop (40), juce::Justification::topLeft, 2, 0.9f);
+            if (auto& prf = bank->pads[(size_t) i]; prf != nullptr)
+            {
+                g.setColour (i == playing ? pal::bg : pal::aqua);
+                g.drawText (lenText ((double) prf->fill.lengthTicks / TPB), in.removeFromBottom (18), juce::Justification::centredLeft, false);
+            }
+        }
+        else if (! has)
+        {
+            g.setFont (RetroFonts::vt (16.0f)); g.setColour (pal::tan.withAlpha (0.6f));
+            g.drawText ("vuoto", in, juce::Justification::centred, false);
+        }
+        if (i == playing)
+        {
+            auto bar = c.reduced (8).removeFromBottom (4);
+            g.setColour (pal::bg.withAlpha (0.4f)); g.fillRect (bar);
+            g.setColour (pal::bg); g.fillRect (bar.withWidth ((int) (bar.getWidth() * proc.getPadProgress())));
+        }
+    }
+}
+
+void PadGrid::mouseDown (const juce::MouseEvent& e)
+{
+    downPad = padAt (e.getPosition());
+    dragging = false;
+    if (downPad < 0) return;
+    if (e.mods.isPopupMenu())
+    {
+        proc.selectedPad.store (downPad);
+        juce::PopupMenu m;
+        m.addItem (1, "Svuota il pad");
+        m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this), [this, pad = downPad] (int r) { if (r == 1) proc.setPad (pad, {}); });
+        return;
+    }
+    proc.selectedPad.store (downPad);
+    proc.playPad (downPad);
+}
+
+void PadGrid::mouseDrag (const juce::MouseEvent& e)
+{
+    // trascinando un pad fuori dal plugin: il fill come WAV nella traccia di Ableton
+    if (dragging || downPad < 0 || e.getDistanceFromDragStart() < 8) return;
+    dragging = true;
+    auto f = proc.writePadAudio (downPad);
+    if (f.existsAsFile()) juce::DragAndDropContainer::performExternalDragDropOfFiles ({ f.getFullPathName() }, false, this);
+}
+
+void PadGrid::mouseUp (const juce::MouseEvent&) { dragging = false; }
+
+// ---------------------------------------------------------------- vista del pad scelto
+void PadView::paint (juce::Graphics& g)
+{
+    auto r = getLocalBounds();
+    g.setColour (pal::edge); g.fillRect (r);
+    auto scr = r.reduced (5);
+    g.setColour (pal::screen); g.fillRect (scr);
+    auto in = scr.reduced (12, 8);
+    const int pad = proc.selectedPad.load();
+    auto bank = proc.getPads();
+    auto top = in.removeFromTop (20);
+    pixelText (g, "PAD " + juce::String (pad + 1) + "  (" + padNoteName (pad) + ")", top.removeFromLeft (180), 9.0f, pal::yellow);
+    if (bank == nullptr || bank->pads[(size_t) pad] == nullptr)
+    {
+        g.setFont (RetroFonts::vt (18.0f)); g.setColour (pal::tan);
+        g.drawText ("Pad vuoto: scegli un fill a sinistra e premi > PAD (o doppio clic)", in, juce::Justification::centred, false);
+        return;
+    }
+    const auto& prf = *bank->pads[(size_t) pad];
+    g.setFont (RetroFonts::vt (19.0f)); g.setColour (pal::cream);
+    g.drawText (bank->names[(size_t) pad] + "   " + lenText ((double) prf.fill.lengthTicks / TPB) + "   " + juce::String (prf.bpm, 1) + " BPM"
+                + (prf.timed.empty() ? juce::String ("   (tuo WAV, messo a tempo)") : juce::String ("   (" + juce::String ((int) prf.timed.size()) + " colpi)")),
+                top, juce::Justification::centredLeft, false);
+    in.removeFromTop (4);
+    // forma d'onda del fill (e un po' di coda)
+    const int show = juce::jmin (prf.audio.getNumSamples(), (int) (prf.fillSamples * 1.15));
+    const float peak = juce::jmax (0.05f, prf.peak);
+    const int cols = juce::jmax (1, in.getWidth() / 2);
+    auto wa = in.toFloat();
+    const float fillW = wa.getWidth() * (float) prf.fillSamples / (float) juce::jmax (1, show);
+    g.setColour (pal::rim.withAlpha (0.3f)); g.fillRect (wa.withWidth (fillW));
+    for (int b = 0; b <= prf.fill.lengthTicks / TPB; ++b)
+    {
+        const float x = wa.getX() + fillW * (float) b / (float) juce::jmax (1, prf.fill.lengthTicks / TPB);
+        g.setColour (pal::rim.brighter (0.4f)); g.fillRect (x, wa.getY(), 1.0f, wa.getHeight());
+    }
+    for (int i = 0; i < cols; ++i)
+    {
+        const int a = show * i / cols, bb = juce::jmax (a + 1, show * (i + 1) / cols);
+        const float m = juce::jmin (1.0f, prf.audio.getMagnitude (a, juce::jmin (bb - a, prf.audio.getNumSamples() - a)) / peak);
+        const float x = wa.getX() + wa.getWidth() * (float) i / (float) cols;
+        g.setColour ((x - wa.getX()) < fillW ? pal::orange : pal::tan.withAlpha (0.5f));
+        g.fillRect (x, wa.getCentreY() - m * wa.getHeight() * 0.48f, 1.5f, m * wa.getHeight() * 0.96f);
+    }
+    if (proc.getPlayingPad() == pad)
+    {
+        const float x = wa.getX() + fillW * proc.getPadProgress();
+        g.setColour (pal::yellow); g.fillRect (x, wa.getY(), 2.0f, wa.getHeight());
+    }
+}
+
+// ---------------------------------------------------------------- pagina
+FillPage::FillPage (DrPaffettiProcessor& p)
+    : proc (p), fillList (p), pads (p), view (p), kitSel (p),
+      color (p.apvts, "color", { "CLEAN", "TAPE", "SP-12", "VINYL" }, pal::orange),
+      padAuto (p.apvts, "padAuto", { "OFF", "4", "8", "16", "32" }, pal::green),
+      padOrder (p.apvts, "padOrder", { "IN FILA", "A CASO" }, pal::green),
+      padCrash (p.apvts, "padCrash", { "CRASH + CASSA SULL'UNO" }, pal::red),
+      dragAudio (p, true, true), dragMidi (p, false, true), meter (p)
+{
+    setOpaque (true);
+    for (auto* s : { &sBrowser, &sPads, &sSound, &sView }) addAndMakeVisible (s);
+    addAndMakeVisible (fillList); addAndMakeVisible (pads); addAndMakeVisible (view); addAndMakeVisible (kitSel);
+    for (auto* c : { &color, &padAuto, &padOrder, &padCrash }) addAndMakeVisible (c);
+    padAuto.setCellWidth (40);
+    const char* ids[6] = { "tight", "drive", "comp", "room", "volume", "cyLevel" };
+    const char* ls[6] = { "TIGHT", "DRIVE", "COMP", "ROOM", "VOLUME", "PIATTI" };
+    const juce::Colour cs[6] = { pal::yellow, pal::orange, pal::orange, pal::aqua, pal::cream, pal::aqua };
+    for (int i = 0; i < 6; ++i) { auto* k = knobs.add (new Knob (p.apvts, ids[i], ls[i], cs[i])); addAndMakeVisible (k); }
+    addAndMakeVisible (dragAudio); addAndMakeVisible (dragMidi); addAndMakeVisible (clearB); addAndMakeVisible (meter);
+    clearB.onClick = [this] { proc.setPad (proc.selectedPad.load(), {}); };
+    startTimerHz (4);
+}
+
+void FillPage::timerCallback()
+{
+    auto t = juce::String (proc.getHostBpm(), 1) + " BPM";
+    if (t != bpmText) { bpmText = t; repaint (getLocalBounds().removeFromTop (60)); }
+}
+
+void FillPage::paint (juce::Graphics& g)
+{
+    g.fillAll (pal::body);
+    g.setColour (juce::Colours::black.withAlpha (0.06f));
+    for (int y = 0; y < getHeight(); y += 4) g.fillRect (0, y, getWidth(), 1);
+    auto head = getLocalBounds().removeFromTop (60).reduced (16, 8);
+    drawDoctor (g, head.getX(), head.getY() + 2, 4);
+    auto t = head.withTrimmedLeft (62);
+    pixelText (g, "DR. PAFFETTI", t.removeFromTop (26), 20.0f, pal::yellow);
+    pixelText (g, juce::String ("FILL MACHINE  -  BLACK LOOPS  -  v") + DRP_VERSION, t, 7.0f, pal::tan);
+    auto right = getLocalBounds().removeFromTop (60).reduced (16, 12).removeFromRight (240);
+    g.setFont (RetroFonts::vt (24.0f)); g.setColour (pal::aqua);
+    g.drawText (bpmText, right.removeFromLeft (120), juce::Justification::centredRight, false);
+    g.setFont (RetroFonts::vt (16.0f)); g.setColour (pal::tan);
+    g.drawText ("Clic su un fill = lo ascolti  |  doppio clic o > PAD = sul pad scelto  |  note C-1...B-1 = pad 1-12  |  trascina un pad nella traccia = WAV",
+                getLocalBounds().removeFromBottom (24).reduced (16, 0), juce::Justification::centredLeft, false);
+}
+
+void FillPage::paintOverChildren (juce::Graphics& g)
+{
+    pixelText (g, "KIT", { kitSel.getX(), kitSel.getY() - 16, 120, 14 }, 6.5f, pal::cream);
+    pixelText (g, "COLORE", { color.getX(), color.getY() - 16, 120, 14 }, 6.5f, pal::cream);
+    pixelText (g, "AUTO OGNI ... BATTUTE", { padAuto.getX(), padAuto.getY() - 16, 240, 14 }, 6.5f, pal::cream);
+}
+
+void FillPage::resized()
+{
+    const int m = 14, top = 66, hMain = 470;
+    sBrowser.setBounds (m, top, 440, hMain);
+    fillList.setBounds (sBrowser.getBounds().reduced (12, 0).withTrimmedTop (30).withTrimmedBottom (10));
+    sPads.setBounds (m + 452, top, 500, hMain);
+    {
+        auto r = sPads.getBounds().reduced (12, 0).withTrimmedTop (30).withTrimmedBottom (10);
+        auto bottom = r.removeFromBottom (48);
+        pads.setBounds (r.withTrimmedBottom (8));
+        dragAudio.setBounds (bottom.removeFromLeft (180));
+        bottom.removeFromLeft (8);
+        dragMidi.setBounds (bottom.removeFromLeft (170));
+        bottom.removeFromLeft (8);
+        clearB.setBounds (bottom.reduced (0, 6));
+    }
+    sSound.setBounds (m + 964, top, getWidth() - (m + 964) - m, hMain);
+    {
+        auto r = sSound.getBounds().reduced (12, 0).withTrimmedTop (48);
+        kitSel.setBounds (r.removeFromTop (26));
+        r.removeFromTop (24);
+        color.setBounds (r.getX(), r.getY(), color.preferredWidth(), 22);
+        r.removeFromTop (34);
+        const int kw = r.getWidth() / 3;
+        for (int i = 0; i < 6; ++i) knobs[i]->setBounds (r.getX() + (i % 3) * kw + (kw - 70) / 2, r.getY() + (i / 3) * 84, 70, 80);
+        r.removeFromTop (176);
+        padCrash.setBounds (r.getX(), r.getY(), padCrash.preferredWidth(), 22);
+        r.removeFromTop (48);
+        padAuto.setBounds (r.getX(), r.getY(), padAuto.preferredWidth(), 22);
+        r.removeFromTop (28);
+        padOrder.setBounds (r.getX(), r.getY(), padOrder.preferredWidth(), 22);
+        meter.setBounds (r.getX(), sSound.getBottom() - 34, r.getWidth(), 20);
+    }
+    sView.setBounds (m, top + hMain + 10, getWidth() - 2 * m, getHeight() - (top + hMain + 10) - 30);
+    view.setBounds (sView.getBounds().reduced (4));
+}
+
+// ---------------------------------------------------------------- radice con le due pagine
+RootPanel::RootPanel (DrPaffettiProcessor& p) : fillPage (p), genPage (p)
+{
+    addAndMakeVisible (fillPage);
+    addChildComponent (genPage);
+    addAndMakeVisible (tabFill);
+    addAndMakeVisible (tabGen);
+    tabFill.onClick = [this] { show (0); };
+    tabGen.onClick = [this] { show (1); };
+    show (0);
+}
+
+void RootPanel::show (int page)
+{
+    fillPage.setVisible (page == 0);
+    genPage.setVisible (page == 1);
+    tabFill.lit = page == 0; tabGen.lit = page == 1;
+    tabFill.repaint(); tabGen.repaint();
+}
+
+void RootPanel::resized()
+{
+    fillPage.setBounds (getLocalBounds());
+    genPage.setBounds (getLocalBounds());
+    tabFill.setBounds (560, 12, 160, 36);
+    tabGen.setBounds (730, 12, 160, 36);
 }

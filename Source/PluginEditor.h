@@ -116,7 +116,7 @@ private:
 class DragTile : public juce::Component
 {
 public:
-    DragTile (DrPaffettiProcessor& p, bool audio) : proc (p), isAudio (audio) { setMouseCursor (juce::MouseCursor::DraggingHandCursor); }
+    DragTile (DrPaffettiProcessor& p, bool audio, bool pads = false) : proc (p), isAudio (audio), forPads (pads) { setMouseCursor (juce::MouseCursor::DraggingHandCursor); }
     void paint (juce::Graphics&) override;
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
@@ -124,8 +124,9 @@ public:
     void mouseExit (const juce::MouseEvent&) override { hover = false; repaint(); }
 private:
     DrPaffettiProcessor& proc;
-    bool isAudio, hover = false, dragging = false;
+    bool isAudio, forPads, hover = false, dragging = false;
     juce::String status;
+    juce::File makeFile();
 };
 
 class Meter : public juce::Component, private juce::Timer
@@ -198,6 +199,99 @@ private:
     juce::String bpmText;
 };
 
+// ======================= pagina FILL (fill pronti e pad) =======================
+void drpText (juce::Graphics&, const juce::String&, juce::Rectangle<int>, float size, juce::Colour, juce::Justification = juce::Justification::centredLeft);
+
+struct FillItem { int type = 1; juce::String ref, name, len, kind; };
+
+class FillList : public juce::Component, private juce::ListBoxModel, private juce::Timer
+{
+public:
+    explicit FillList (DrPaffettiProcessor&);
+    void resized() override;
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void refresh();
+    void loadSelectedIntoPad();
+    std::function<void()> onPadsChanged;
+private:
+    int getNumRows() override { return items.size(); }
+    void paintListBoxItem (int row, juce::Graphics&, int w, int h, bool selected) override;
+    void listBoxItemClicked (int row, const juce::MouseEvent&) override;
+    void listBoxItemDoubleClicked (int row, const juce::MouseEvent&) override;
+    void timerCallback() override;
+    juce::Rectangle<int> styleCell (int i) const;
+    juce::Rectangle<int> lenCell (int i) const;
+    DrPaffettiProcessor& proc;
+    juce::ListBox list;
+    juce::Array<FillItem> items;
+    int style = 0, len = 0, lastUserCount = -1;
+    PixelButton toPadB { "> PAD", pal::yellow, 8.0f }, addB { "ADD FOLDER", pal::green, 7.0f };
+    std::unique_ptr<juce::FileChooser> chooser;
+};
+
+class PadGrid : public juce::Component, private juce::Timer
+{
+public:
+    explicit PadGrid (DrPaffettiProcessor&);
+    void paint (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void mouseDrag (const juce::MouseEvent&) override;
+    void mouseUp (const juce::MouseEvent&) override;
+private:
+    void timerCallback() override { repaint(); }
+    juce::Rectangle<int> cell (int i) const;
+    int padAt (juce::Point<int>) const;
+    DrPaffettiProcessor& proc;
+    bool dragging = false; int downPad = -1;
+};
+
+class PadView : public juce::Component, private juce::Timer
+{
+public:
+    explicit PadView (DrPaffettiProcessor& p) : proc (p) { startTimerHz (30); setOpaque (true); }
+    void paint (juce::Graphics&) override;
+private:
+    void timerCallback() override { repaint(); }
+    DrPaffettiProcessor& proc;
+};
+
+class FillPage : public juce::Component, private juce::Timer
+{
+public:
+    explicit FillPage (DrPaffettiProcessor&);
+    void paint (juce::Graphics&) override;
+    void paintOverChildren (juce::Graphics&) override;
+    void resized() override;
+private:
+    void timerCallback() override;
+    DrPaffettiProcessor& proc;
+    Section sBrowser { "FILL PRONTI", pal::yellow }, sPads { "PADS  -  note C-1 ... B-1", pal::orange }, sSound { "SUONO", pal::aqua }, sView { "", pal::yellow };
+    FillList fillList;
+    PadGrid pads;
+    PadView view;
+    KitSelector kitSel;
+    PixelChoice color, padAuto, padOrder, padCrash;
+    juce::OwnedArray<Knob> knobs;
+    DragTile dragAudio, dragMidi;
+    PixelButton clearB { "CLEAR PAD", pal::red, 7.0f };
+    Meter meter;
+    juce::String bpmText;
+};
+
+class RootPanel : public juce::Component
+{
+public:
+    explicit RootPanel (DrPaffettiProcessor&);
+    void resized() override;
+    MainPanel& gen() { return genPage; }
+private:
+    void show (int page);
+    FillPage fillPage;
+    MainPanel genPage;
+    PixelButton tabFill { "FILL PRONTI", pal::yellow, 8.0f }, tabGen { "GENERATORE", pal::orange, 8.0f };
+};
+
 class DrPaffettiEditor : public juce::AudioProcessorEditor
 {
 public:
@@ -205,9 +299,10 @@ public:
     ~DrPaffettiEditor() override;
     void paint (juce::Graphics&) override;
     void resized() override;
-    MainPanel& getPanel() { return panel; }
+    MainPanel& getPanel() { return root.gen(); }
+    RootPanel& getRoot() { return root; }
 private:
     RetroLNF lnf;
-    MainPanel panel;
+    RootPanel root;
     juce::ComponentBoundsConstrainer constrainer;
 };

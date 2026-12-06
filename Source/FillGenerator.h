@@ -28,6 +28,7 @@ struct FillEvent
     float semis = 0.0f;      // intonazione extra
     float offsetMs = 0.0f;   // spostamento fisso (flam)
     bool post = false;       // fuori dagli effetti stutter/reverse (crash sull'uno, crash al contrario)
+    float beat = -1.0f;      // posizione esatta in battiti (fill suonati da un batterista: tempo umano vero)
 };
 
 struct FxOp

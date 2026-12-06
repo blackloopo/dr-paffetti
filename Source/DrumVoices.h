@@ -17,7 +17,7 @@ enum Voice
 constexpr int NUM_SLOTS = REVCRASH;   // gli slot con campioni (il crash al contrario si ricava dal crash)
 
 enum Group { G_SNARE = 0, G_TOMS, G_CYM, G_KICK, NUM_GROUPS };
-enum Character { CH_CLEAN = 0, CH_TAPE, CH_SP12, NUM_CHARACTERS };
+enum Character { CH_CLEAN = 0, CH_TAPE, CH_SP12, CH_VINYL, NUM_CHARACTERS };
 
 inline Group groupOf (int v)
 {
@@ -277,6 +277,7 @@ private:
 struct MasterSettings
 {
     float drive = 0.0f, room = 0.1f, volume = 1.0f;
+    float comp = 0.35f;       // compressore "da disco": schiaccia e incolla i colpi
     int character = CH_CLEAN;
 };
 
@@ -289,29 +290,32 @@ public:
         juce::ignoreUnused (maxBlock);
         reverb.setSampleRate (sr);
         lpL.set (0, sr, 12500, 0.7); lpR.set (0, sr, 12500, 0.7);
-        tlpL.set (0, sr, 15000, 0.6); tlpR.set (0, sr, 15000, 0.6);
-        tlsL.set (3, sr, 110, 0.7, 1.8); tlsR.set (3, sr, 110, 0.7, 1.8);
+        tlpL.set (0, sr, 14000, 0.6); tlpR.set (0, sr, 14000, 0.6);
+        tlsL.set (3, sr, 110, 0.7, 2.0); tlsR.set (3, sr, 110, 0.7, 2.0);
+        vhpL.set (1, sr, 45, 0.7); vhpR.set (1, sr, 45, 0.7);
+        vlpL.set (0, sr, 10500, 0.6); vlpR.set (0, sr, 10500, 0.6);
+        vlp2L.set (0, sr, 10500, 0.6); vlp2R.set (0, sr, 10500, 0.6);
+        att = (float) std::exp (-1.0 / (0.004 * sr)); rel = (float) std::exp (-1.0 / (0.13 * sr));
         reset();
     }
-    void reset() { reverb.reset(); lpL.reset(); lpR.reset(); tlpL.reset(); tlpR.reset(); tlsL.reset(); tlsR.reset(); holdL = holdR = 0; holdCount = 0; }
+    void reset()
+    {
+        reverb.reset();
+        for (auto* b : { &lpL, &lpR, &tlpL, &tlpR, &tlsL, &tlsR, &vhpL, &vhpR, &vlpL, &vlpR, &vlp2L, &vlp2R }) b->reset();
+        holdL = holdR = 0; holdCount = 0; envDb = 0; crackle.seed (777);
+    }
 
     void process (juce::AudioBuffer<float>& buf, int start, int n, const MasterSettings& m)
     {
         if (n <= 0) return;
         auto* L = buf.getWritePointer (0, start);
         auto* R = buf.getWritePointer (1, start);
-        if (m.room > 0.001f)
-        {
-            juce::Reverb::Parameters p;
-            p.roomSize = 0.3f + 0.3f * m.room; p.damping = 0.55f; p.width = 0.9f;
-            // in juce::Reverb dry 0.5 = livello invariato, wet ha un guadagno interno di 3
-            p.wetLevel = 0.12f * m.room; p.dryLevel = 0.5f; p.freezeMode = 0.0f;
-            reverb.setParameters (p);
-            reverb.processStereo (L, R, n);
-        }
         const int ch = m.character;
-        const float drv = 1.0f + m.drive * 4.0f + (ch == CH_TAPE ? 0.8f : 0.0f);
-        const float makeup = 1.0f / std::tanh (drv * 0.5f) * 0.5f;
+        // DRIVE: saturazione vera (si sente già a metà corsa), il volume resta più o meno uguale
+        const float pre = 1.0f + m.drive * 9.0f + (ch == CH_TAPE ? 1.2f : 0.0f) + (ch == CH_VINYL ? 0.6f : 0.0f);
+        const float post = 1.0f / std::pow (pre, 0.72f);
+        // compressore: soglia che scende con COMP, rapporto alto, attacco veloce
+        const float thDb = -6.0f - 22.0f * m.comp, ratio = 2.0f + 6.0f * m.comp, makeupDb = 9.0f * m.comp * (1.0f - 1.0f / ratio);
         const float levels = 2048.0f;                          // 12 bit
         const int holdLen = juce::jmax (1, (int) std::round (sr / 26040.0));
         for (int i = 0; i < n; ++i)
@@ -327,22 +331,52 @@ public:
             {
                 l = tlpL.process (tlsL.process (l)); r = tlpR.process (tlsR.process (r));
             }
-            if (m.drive > 0.001f || ch == CH_TAPE)
+            else if (ch == CH_VINYL)
             {
-                // saturazione asimmetrica leggera (seconda armonica, come il nastro)
-                l = std::tanh ((l + 0.04f * l * l) * drv * 0.5f) * makeup;
-                r = std::tanh ((r + 0.04f * r * r) * drv * 0.5f) * makeup;
+                // campionato da un disco: banda stretta, immagine più stretta, fruscio e qualche crepitio
+                l = vlp2L.process (vlpL.process (vhpL.process (l))); r = vlp2R.process (vlpR.process (vhpR.process (r)));
+                const float mid = 0.5f * (l + r), side = 0.5f * (l - r) * 0.6f;
+                l = mid + side; r = mid - side;
+                float noise = crackle.bipolar() * 0.0012f;
+                if (crackle.next() % 6000 == 0) noise += crackle.bipolar() * 0.05f;
+                l += noise; r += noise;
+            }
+            if (pre > 1.01f)
+            {
+                l = std::tanh ((l + 0.06f * l * l) * pre) * post;
+                r = std::tanh ((r + 0.06f * r * r) * pre) * post;
+            }
+            if (m.comp > 0.01f)
+            {
+                const float lev = juce::jmax (std::abs (l), std::abs (r)) + 1e-6f;
+                const float db = juce::Decibels::gainToDecibels (lev);
+                const float over = juce::jmax (0.0f, db - thDb);
+                const float target = over * (1.0f - 1.0f / ratio);
+                envDb = target > envDb ? att * envDb + (1.0f - att) * target : rel * envDb + (1.0f - rel) * target;
+                const float g = juce::Decibels::decibelsToGain (makeupDb - envDb);
+                l *= g; r *= g;
             }
             l *= m.volume; r *= m.volume;
             L[i] = l; R[i] = r;
+        }
+        // la stanza dopo il compressore (come un riverbero sul bus)
+        if (m.room > 0.001f)
+        {
+            juce::Reverb::Parameters p;
+            p.roomSize = 0.3f + 0.3f * m.room; p.damping = 0.55f; p.width = 0.9f;
+            p.wetLevel = 0.12f * m.room; p.dryLevel = 0.5f; p.freezeMode = 0.0f;
+            reverb.setParameters (p);
+            reverb.processStereo (L, R, n);
         }
     }
 
 private:
     double sr = 48000;
     juce::Reverb reverb;
-    Biquad lpL, lpR, tlpL, tlpR, tlsL, tlsR;
+    Biquad lpL, lpR, tlpL, tlpR, tlsL, tlsR, vhpL, vhpR, vlpL, vlpR, vlp2L, vlp2R;
     float holdL = 0, holdR = 0; int holdCount = 0;
+    float envDb = 0, att = 0.99f, rel = 0.999f;
+    Rng crackle;
 };
 
 // --------------------------------------------------------------------------------------------

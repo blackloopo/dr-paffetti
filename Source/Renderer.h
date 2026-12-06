@@ -14,6 +14,7 @@ struct RenderSettings
     float sweep = 0.0f;       // filtro passa-alto che sale durante il fill
     float groove = 0.5f;      // volume del groove di ascolto
     double bpm = 124.0, sampleRate = 48000.0;
+    bool makePreview = true;  // loop di ascolto del generatore
 };
 
 struct TimedEvent
@@ -62,8 +63,9 @@ public:
         for (auto e : f.events)
         {
             double pos = e.post ? (double) e.tick * spt : swungTicks (e.tick, s.swing) * spt;
+            if (e.beat >= 0.0f) pos = (double) e.beat * TPB * spt;          // suonato da un batterista: così com'è
             pos += e.offsetMs * 0.001 * s.sampleRate;
-            if (! e.post && e.tick > 0)
+            if (! e.post && e.tick > 0 && e.beat < 0.0f)
             {
                 pos += r.bipolar() * s.humanize * 0.007 * s.sampleRate;
                 e.vel = juce::jlimit (0.05f, 1.0f, e.vel * (1.0f + r.bipolar() * s.humanize * 0.25f));
@@ -221,7 +223,7 @@ public:
             for (int ch = 0; ch < 2; ++ch) rf->audio.setSample (ch, end - 1 - k, rf->audio.getSample (ch, end - 1 - k) * (float) k / 256.0f);
         rf->peak = rf->audio.getMagnitude (0, end);
 
-        renderPreview (*rf, s, f);
+        if (s.makePreview) renderPreview (*rf, s, f);
         return rf;
     }
 

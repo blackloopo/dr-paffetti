@@ -1,4 +1,5 @@
 #include "SampleScanner.h"
+#include "AudioFills.h"
 #include <juce_dsp/juce_dsp.h>
 #include <random>
 #include <map>
@@ -8,7 +9,7 @@ namespace drp
 {
 const char* catName (int c)
 {
-    static const char* n[] = { "KICK", "SNARE", "CLAP", "RIM", "TOM", "CONGA", "BONGO", "HAT", "OPEN HAT", "RIDE", "CRASH", "SHAKER", "PERC", "?" };
+    static const char* n[] = { "KICK", "SNARE", "CLAP", "RIM", "TOM", "CONGA", "BONGO", "HAT", "OPEN HAT", "RIDE", "CRASH", "SHAKER", "PERC", "FILL", "?" };
     return (c >= 0 && c < NUM_CATS) ? n[c] : "?";
 }
 
@@ -84,6 +85,15 @@ int SampleScanner::classifyByName (const juce::String& fullPath)
         if (c != SC_UNKNOWN) return c;
     }
     return SC_UNKNOWN;
+}
+
+static bool looksLikeFill (const juce::String& path)
+{
+    juce::File f (path);
+    auto t = tokens (f.getFileNameWithoutExtension() + " " + f.getParentDirectory().getFileName() + " " + f.getParentDirectory().getParentDirectory().getFileName());
+    for (auto w : { "fill", "fills", "roll", "rolls", "transition", "transitions", "turnaround", "pickup", "drumfill", "drumfills", "tomfill", "snareroll", "build", "buildup", "builds" })
+        if (t.contains (w)) return true;
+    return false;
 }
 
 static bool looksLikeLoop (const juce::String& path)
@@ -207,7 +217,22 @@ void SampleScanner::scanFolder (const juce::File& dir, std::atomic<bool>* cancel
         if (cancel != nullptr && cancel->load()) break;
         ++progressDone;
         const auto path = f.getFullPathName();
-        if (known.count (path) || looksLikeLoop (path)) continue;
+        if (known.count (path)) continue;
+        if (looksLikeFill (path))
+        {
+            // fill WAV: si misura solo la durata e si stima il tempo
+            std::unique_ptr<juce::AudioFormatReader> r (kits.formats.createReaderFor (f));
+            if (r == nullptr) continue;
+            const double dur = (double) r->lengthInSamples / r->sampleRate;
+            if (dur < 0.4 || dur > 20.0) continue;
+            ScannedSample s; s.path = path; s.folder = f.getParentDirectory().getFullPathName();
+            s.cat = SC_FILL; s.byName = true; s.duration = (float) dur;
+            double bpm, beats; AudioFills::estimateTempo (f.getFileNameWithoutExtension(), dur, bpm, beats);
+            s.bpm = (float) bpm; s.beats = (float) beats;
+            found.push_back (s);
+            continue;
+        }
+        if (looksLikeLoop (path)) continue;
         ScannedSample s; s.path = path; s.folder = f.getParentDirectory().getFullPathName();
         const int byName = classifyByName (path);
         analyse (s);
@@ -244,6 +269,15 @@ std::array<int, NUM_CATS> SampleScanner::counts() const
     return c;
 }
 
+std::vector<ScannedSample> SampleScanner::audioFills() const
+{
+    std::vector<ScannedSample> out;
+    const juce::ScopedLock sl (lock);
+    for (auto& s : items) if (s.cat == SC_FILL) out.push_back (s);
+    std::sort (out.begin(), out.end(), [] (auto& a, auto& b) { return a.path < b.path; });
+    return out;
+}
+
 void SampleScanner::save() const
 {
     juce::Array<juce::var> arr;
@@ -255,6 +289,7 @@ void SampleScanner::save() const
             auto* o = new juce::DynamicObject();
             o->setProperty ("p", s.path); o->setProperty ("c", s.cat); o->setProperty ("n", s.byName);
             o->setProperty ("d", s.duration); o->setProperty ("f", s.pitch); o->setProperty ("x", s.centroid);
+            if (s.cat == SC_FILL) { o->setProperty ("bpm", s.bpm); o->setProperty ("beats", s.beats); }
             arr.add (juce::var (o));
         }
         dirs = scannedFolders;
@@ -280,6 +315,7 @@ void SampleScanner::load()
             s.path = v.getProperty ("p", {}).toString(); s.cat = (int) v.getProperty ("c", (int) SC_UNKNOWN);
             s.byName = v.getProperty ("n", false); s.duration = (float) (double) v.getProperty ("d", 0.0);
             s.pitch = (float) (double) v.getProperty ("f", 0.0); s.centroid = (float) (double) v.getProperty ("x", 0.0);
+            s.bpm = (float) (double) v.getProperty ("bpm", 0.0); s.beats = (float) (double) v.getProperty ("beats", 0.0);
             s.folder = juce::File (s.path).getParentDirectory().getFullPathName();
             items.push_back (s);
         }
@@ -350,6 +386,8 @@ SampleScanner::UserKit SampleScanner::buildRandomKit (uint32_t seed) const
     // cartella "base": quella con più tipi diversi di suono (un kit vero sta di solito in una cartella)
     std::map<juce::String, std::set<int>> catsPerFolder;
     std::map<juce::String, juce::String> parentOf;
+    all.erase (std::remove_if (all.begin(), all.end(), [] (auto& s) { return s.cat == SC_FILL; }), all.end());
+    if (all.empty()) return k;
     for (auto& s : all) { catsPerFolder[s.folder].insert (s.cat); parentOf[s.folder] = juce::File (s.folder).getParentDirectory().getFullPathName(); }
     std::vector<std::pair<int, juce::String>> ranked;
     for (auto& [f, cs] : catsPerFolder) ranked.push_back ({ (int) cs.size(), f });

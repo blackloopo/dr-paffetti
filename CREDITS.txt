@@ -1,5 +1,12 @@
 DR. PAFFETTI – CREDITI DEI CAMPIONI
 
+FILL PRONTI (le esecuzioni dei batteristi)
+  Groove MIDI Dataset – Google LLC (Jon Gillick, Adam Roberts, Jesse Engel, Douglas Eck, David Bamman)
+  Licenza: Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://magenta.tensorflow.org/datasets/groove
+  Selezionati solo gli stili adatti alla house (funk, soul, latin, afro, New Orleans, hip hop, gospel),
+  avvicinati alla griglia con TIGHT e suonati con i kit qui sotto.
+
 I kit sono stati preparati (mix dei microfoni, taglio, livelli, conversione a 48 kHz / 24 bit)
 a partire da queste librerie con licenza libera:
 

@@ -8,7 +8,8 @@ static const int lengthBeats[3] = { 2, 4, 8 };
 static const int autoBars[5] = { 0, 4, 8, 16, 32 };
 
 // parametri che NON richiedono di ristampare il fill
-static bool isLiveOnly (const juce::String& id) { return id == "volume" || id == "auto"; }
+static bool isLiveOnly (const juce::String& id) { return id == "volume" || id == "auto" || id == "padAuto" || id == "padOrder"; }
+static const int padAutoBars[5] = { 0, 4, 8, 16, 32 };
 
 // ============================================================================================
 class DrPaffettiProcessor::RenderThread : public juce::Thread
@@ -27,11 +28,20 @@ public:
                 if (proc.dirty.load()) continue;
                 proc.renderNow();
             }
+            if (proc.padsDirty.load())
+            {
+                proc.padsDirty.store (false);
+                wait (20);
+                if (proc.padsDirty.load()) continue;
+                proc.renderPads();
+            }
             {
                 // libera i fill vecchi che nessuno usa più
                 const juce::ScopedLock sl (proc.graveLock);
                 proc.graveyard.erase (std::remove_if (proc.graveyard.begin(), proc.graveyard.end(),
                                                       [] (auto& p) { return p.use_count() <= 1; }), proc.graveyard.end());
+                proc.padGraveyard.erase (std::remove_if (proc.padGraveyard.begin(), proc.padGraveyard.end(),
+                                                         [] (auto& p) { return p.use_count() <= 1; }), proc.padGraveyard.end());
             }
             wait (25);
         }
@@ -103,7 +113,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout DrPaffettiProcessor::createL
     l.add (std::make_unique<AudioParameterBool> (ParameterID { "lock", 1 }, "Pattern Lock", false));
 
     l.add (std::make_unique<AudioParameterChoice> (ParameterID { "kit", 1 }, "Kit", drp::KitLibrary::factoryNames(), 0));
-    l.add (std::make_unique<AudioParameterChoice> (ParameterID { "color", 1 }, "Character", StringArray { "CLEAN", "TAPE", "SP-12" }, 0));
+    l.add (std::make_unique<AudioParameterChoice> (ParameterID { "color", 1 }, "Character", StringArray { "CLEAN", "TAPE", "SP-12", "VINYL" }, 1));
     l.add (std::make_unique<AudioParameterChoice> (ParameterID { "key", 1 }, "Key",
                                                    StringArray { "OFF", "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }, 0));
     l.add (std::make_unique<AudioParameterChoice> (ParameterID { "scale", 1 }, "Scale", StringArray { "MIN", "MAJ" }, 0));
@@ -123,7 +133,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout DrPaffettiProcessor::createL
     addF ("drive", "Drive", 0, 1, 0.0f);
     addF ("room", "Room", 0, 1, 0.1f);
     addF ("sweep", "Sweep", 0, 1, 0.0f);
-    addF ("groove", "Groove", 0, 1, 0.55f);
+    addF ("comp", "Comp", 0, 1, 0.35f);
+    addF ("tight", "Tight", 0, 1, 0.85f);
+    l.add (std::make_unique<AudioParameterChoice> (ParameterID { "padAuto", 1 }, "Pad Auto", StringArray { "OFF", "4 BAR", "8 BAR", "16 BAR", "32 BAR" }, 0));
+    l.add (std::make_unique<AudioParameterChoice> (ParameterID { "padOrder", 1 }, "Pad Order", StringArray { "IN FILA", "A CASO" }, 0));
+    l.add (std::make_unique<AudioParameterBool> (ParameterID { "padCrash", 1 }, "Pad Crash On 1", true));
     l.add (std::make_unique<AudioParameterFloat> (ParameterID { "volume", 1 }, "Volume", NormalisableRange<float> (-30.0f, 6.0f, 0.1f), 0.0f,
                AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int) { return String (v, 1) + " dB"; })));
     l.add (std::make_unique<AudioParameterChoice> (ParameterID { "auto", 1 }, "Auto Fill", StringArray { "OFF", "4 BAR", "8 BAR", "16 BAR", "32 BAR" }, 0));
@@ -140,6 +154,22 @@ DrPaffettiProcessor::DrPaffettiProcessor()
     auto now = (uint32_t) juce::Time::currentTimeMillis();
     rhythmSeed = (now % 99991u) + 1u; voiceSeed = ((now / 7u) % 99991u) + 1u;
     scanner.load();
+    played.loadFromJson (juce::JSON::parse (kitLib.readText ("fills.json")));
+    KitLibrary::log ("Fill suonati: " + juce::String (played.size()));
+    // pad di partenza: un giro di stili diversi, fill da una battuta con un po' di corpo
+    {
+        const char* order[NUM_PADS] = { "FUNK", "SOUL", "LATIN", "AFRO", "FUNK", "NOLA", "HIP HOP", "LATIN", "SOUL", "AFRO", "GOSPEL", "FUNK" };
+        std::map<juce::String, int> skip;
+        for (int p = 0; p < NUM_PADS; ++p)
+        {
+            int want = skip[order[p]]; skip[order[p]] += 5;
+            for (int i = 0; i < played.size(); ++i)
+            {
+                auto* f = played.get (i);
+                if (f->style == order[p] && f->beats == 4 && f->ev.size() >= 8 && want-- <= 0) { padSrc[(size_t) p] = { 1, f->id }; break; }
+            }
+        }
+    }
     renderThread = std::make_unique<RenderThread> (*this);
     renderThread->startThread (juce::Thread::Priority::low);
     scanThread = std::make_unique<ScanThread> (*this);
@@ -168,7 +198,7 @@ void DrPaffettiProcessor::parameterChanged (const juce::String& id, float v)
         if (v > 0.5f) snapshotLock();
         else { const juce::ScopedLock sl (lockLock); hasLockSnapshot = false; }
     }
-    if (! isLiveOnly (id)) markDirty();
+    if (! isLiveOnly (id)) { markDirty(); padsDirty.store (true); }
 }
 
 void DrPaffettiProcessor::snapshotLock()
@@ -207,8 +237,9 @@ drp::RenderSettings DrPaffettiProcessor::currentRenderSettings() const
         const float db = apvts.getRawParameterValue (p + "Level")->load();
         gs.gain = db <= -29.9f ? 0.0f : juce::Decibels::decibelsToGain (db);
     }
-    s.master.drive = pv ("drive"); s.master.room = pv ("room");
-    s.swing = pv ("swing"); s.humanize = pv ("humanize"); s.sweep = pv ("sweep"); s.groove = pv ("groove");
+    s.master.drive = pv ("drive"); s.master.room = pv ("room"); s.master.comp = pv ("comp");
+    s.swing = pv ("swing"); s.humanize = pv ("humanize"); s.sweep = pv ("sweep");
+    s.groove = 0.0f;   // niente groove prima del fill: si sente solo il fill
     s.bpm = juce::jlimit (40.0, 300.0, hostBpm.load());
     s.sampleRate = sampleRateA.load();
     return s;
@@ -231,6 +262,8 @@ void DrPaffettiProcessor::renderNow()
 
 drp::KitPtr DrPaffettiProcessor::resolveKit()
 {
+    static juce::CriticalSection resolveLock;     // generatore e pad possono chiederlo insieme
+    const juce::ScopedLock rl (resolveLock);
     const int idx = (int) pv ("kit");
     KitPtr k;
     if (idx == KitLibrary::USER_KIT_INDEX)
@@ -328,7 +361,9 @@ void DrPaffettiProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     {
         sampleRateA.store (sampleRate);
         renderNow();          // la prima stampa subito, così il suono c'è dal primo blocco
+        renderPads();
     }
+    if (getPads() == nullptr) renderPads();
     liveEng.prepare (sampleRate);
     liveMaster.prepare (sampleRate, samplesPerBlock);
     liveBuf.setSize (2, juce::jmax (512, samplesPerBlock));
@@ -366,7 +401,18 @@ void DrPaffettiProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
         }
     bpm = juce::jlimit (40.0, 300.0, bpm);
     if (std::abs (bpm - hostBpm.load()) > 0.005) hostBpm.store (bpm);
-    if (rf != nullptr && std::abs (rf->bpm - bpm) > 0.01) markDirty();
+    if (rf != nullptr && std::abs (rf->bpm - bpm) > 0.01) { markDirty(); }
+    {
+        auto latestPads = std::atomic_load (&padBank);
+        if (latestPads != nullptr && latestPads != audioPads)
+        {
+            audioPads = latestPads;
+            // un fill da ascoltare appena pronto
+            if (audioPads->auditionSerial != lastAuditionPlayed && audioPads->pads[AUDITION_PAD] != nullptr)
+            { lastAuditionPlayed = audioPads->auditionSerial; startPlayer (AUDITION_PAD, 0); }
+        }
+        if (audioPads != nullptr && audioPads->pads[0] != nullptr && std::abs (audioPads->pads[0]->bpm - bpm) > 0.01) padsDirty.store (true);
+    }
     hostPlaying.store (playing);
     const double spb = 60.0 / bpm * sr;
 
@@ -383,6 +429,7 @@ void DrPaffettiProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
         const int at = juce::jlimit (0, n, meta.samplePosition);
         renderLive (at);
         if (m.getNoteNumber() == 24) { manualStartAt = at; continue; }
+        if (m.getNoteNumber() >= FIRST_PAD_NOTE && m.getNoteNumber() < FIRST_PAD_NOTE + NUM_PADS) { startPlayer (m.getNoteNumber() - FIRST_PAD_NOTE, at); continue; }
         const int v = voiceForNote (m.getNoteNumber());
         if (v >= 0) liveEng.trigger (v, m.getFloatVelocity());
     }
@@ -457,6 +504,66 @@ void DrPaffettiProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
     }
     displayTick.store (disp);
 
+    // ---- pad: fill pronti ----
+    if (int pp = pendingPadPlay.exchange (-1); pp >= 0) startPlayer (pp, 0);
+    if (audioPads != nullptr)
+    {
+        // AUTO dai pad: alla fine di ogni giro di N battute, in fila o a caso
+        const int pbars = padAutoBars[juce::jlimit (0, 4, (int) pv ("padAuto"))];
+        if (playing && pbars > 0)
+        {
+            std::array<int, NUM_PADS> filled {}; int nf = 0;
+            for (int p = 0; p < NUM_PADS; ++p) if (audioPads->pads[(size_t) p] != nullptr) filled[(size_t) nf++] = p;
+            if (nf > 0)
+            {
+                const bool rnd = (int) pv ("padOrder") == 1;
+                auto choose = [&] (double k) -> int
+                {
+                    const auto ki = (juce::int64) k;
+                    if (! rnd) return filled[(size_t) (((ki % nf) + nf) % nf)];
+                    uint32_t h = (uint32_t) (ki * 2654435761u) ^ 0x9e3779b9u; h ^= h >> 15; h *= 2246822519u; h ^= h >> 13;
+                    return filled[(size_t) (h % (uint32_t) nf)];
+                };
+                const double phrase = pbars * beatsPerBar;
+                const double k = std::floor (ppq / phrase);
+                for (double kk : { k - 1.0, k })
+                {
+                    const int pad = choose (kk);
+                    const auto& prf = audioPads->pads[(size_t) pad];
+                    const double fb = (double) prf->fill.lengthTicks / TPB;
+                    const double fs = kk * phrase + phrase - fb;
+                    const int off0 = (int) std::llround ((ppq - fs) * spb);
+                    const int alen = prf->audio.getNumSamples();
+                    if (off0 >= alen || off0 + n <= 0) continue;
+                    // la coda di un fill si sente solo se quel fill è partito davvero
+                    if (off0 >= 0 && off0 < prf->fillSamples) padAutoStartedK = kk;
+                    if (off0 >= prf->fillSamples && std::abs (padAutoStartedK - kk) > 0.5) continue;
+                    if (off0 < 0) padAutoStartedK = kk;
+                    const int src0 = juce::jmax (0, off0), dst0 = juce::jmax (0, -off0);
+                    const int cnt = juce::jmin (n - dst0, alen - src0);
+                    for (int ch = 0; ch < 2 && cnt > 0; ++ch) buffer.addFrom (ch, dst0, prf->audio, ch, src0, cnt);
+                    if (off0 + n > 0 && off0 < prf->fillSamples) { playingPad.store (pad); padProgress.store ((float) juce::jmax (0, off0) / (float) prf->fillSamples); }
+                }
+            }
+        }
+        // pad suonati da nota o dal pannello
+        bool any = false;
+        for (auto& pl : players)
+        {
+            if (pl.pad < 0) continue;
+            const auto& prf = audioPads->pads[(size_t) pl.pad];
+            if (prf == nullptr) { pl.pad = -1; continue; }
+            const int alen = prf->audio.getNumSamples();
+            const int dst0 = pl.pos < 0 ? -pl.pos : 0, src0 = juce::jmax (0, pl.pos);
+            const int cnt = juce::jmin (n - dst0, alen - src0);
+            for (int ch = 0; ch < 2 && cnt > 0; ++ch) buffer.addFrom (ch, dst0, prf->audio, ch, src0, cnt);
+            if (src0 < prf->fillSamples) { playingPad.store (pl.pad); padProgress.store ((float) src0 / (float) prf->fillSamples); any = true; }
+            pl.pos += n;
+            if (pl.pos >= alen) pl.pad = -1;
+        }
+        if (! any && ! (playing && (int) pv ("padAuto") > 0)) playingPad.store (-1);
+    }
+
     // ---- volume e protezione ----
     const float target = juce::Decibels::decibelsToGain (pv ("volume"));
     float pk = 0.0f;
@@ -495,17 +602,15 @@ juce::String DrPaffettiProcessor::fillDescription() const
            + juce::String ((int) (rhythmSeed % 1000)) + "-" + juce::String ((int) (voiceSeed % 1000));
 }
 
-juce::File DrPaffettiProcessor::writeAudioFile()
+juce::File DrPaffettiProcessor::writeAudioFrom (const drp::RenderedFill& rf, const juce::String& name)
 {
-    auto rf = getCurrent();
-    if (rf == nullptr) return {};
-    auto file = exportFolder().getNonexistentChildFile (fillDescription(), ".wav", false);
-    juce::AudioBuffer<float> out (rf->audio);
+    auto file = exportFolder().getNonexistentChildFile (juce::File::createLegalFileName (name), ".wav", false);
+    juce::AudioBuffer<float> out (rf.audio);
     out.applyGain (juce::Decibels::decibelsToGain (pv ("volume")));
     juce::WavAudioFormat wav;
     std::unique_ptr<juce::OutputStream> os (file.createOutputStream());
     if (os == nullptr) return {};
-    std::unique_ptr<juce::AudioFormatWriter> w (wav.createWriterFor (os.get(), rf->sampleRate, 2, 24, {}, 0));
+    std::unique_ptr<juce::AudioFormatWriter> w (wav.createWriterFor (os.get(), rf.sampleRate, 2, 24, {}, 0));
     if (w == nullptr) return {};
     os.release();
     w->writeFromAudioSampleBuffer (out, 0, out.getNumSamples());
@@ -513,19 +618,18 @@ juce::File DrPaffettiProcessor::writeAudioFile()
     return file;
 }
 
-juce::File DrPaffettiProcessor::writeMidiFile()
+juce::File DrPaffettiProcessor::writeMidiFrom (const drp::RenderedFill& rf, const juce::String& name)
 {
-    auto rf = getCurrent();
-    if (rf == nullptr) return {};
+    if (rf.timed.empty()) return {};
     const int ppqn = 960;
-    const double spb = 60.0 / rf->bpm * rf->sampleRate;
+    const double spb = 60.0 / rf.bpm * rf.sampleRate;
     juce::MidiMessageSequence seq;
-    seq.addEvent (juce::MidiMessage::tempoMetaEvent ((int) std::round (60000000.0 / rf->bpm)), 0);
+    seq.addEvent (juce::MidiMessage::tempoMetaEvent ((int) std::round (60000000.0 / rf.bpm)), 0);
     seq.addEvent (juce::MidiMessage::timeSignatureMetaEvent (4, 4), 0);
-    for (auto& te : rf->timed)
+    for (auto& te : rf.timed)
     {
         double beats = te.samplePos / spb;
-        if (te.ev.voice == REVCRASH) beats = juce::jmax (0.0, beats - rf->revCrashSamples / spb);
+        if (te.ev.voice == REVCRASH) beats = juce::jmax (0.0, beats - rf.revCrashSamples / spb);
         const double t = beats * ppqn;
         const int note = gmNote (te.ev.voice);
         const auto vel = (juce::uint8) juce::jlimit (1, 127, juce::roundToInt (te.ev.vel * 127.0f));
@@ -535,11 +639,101 @@ juce::File DrPaffettiProcessor::writeMidiFile()
     seq.updateMatchedPairs();
     juce::MidiFile mf; mf.setTicksPerQuarterNote (ppqn);
     mf.addTrack (seq);
-    auto file = exportFolder().getNonexistentChildFile (fillDescription(), ".mid", false);
+    auto file = exportFolder().getNonexistentChildFile (juce::File::createLegalFileName (name), ".mid", false);
     juce::FileOutputStream os (file);
     if (! os.openedOk()) return {};
     mf.writeTo (os);
     return file;
+}
+
+juce::File DrPaffettiProcessor::writeAudioFile() { auto rf = getCurrent(); return rf != nullptr ? writeAudioFrom (*rf, fillDescription()) : juce::File(); }
+juce::File DrPaffettiProcessor::writeMidiFile()  { auto rf = getCurrent(); return rf != nullptr ? writeMidiFrom (*rf, fillDescription()) : juce::File(); }
+
+juce::File DrPaffettiProcessor::writePadAudio (int pad)
+{
+    auto b = getPads();
+    if (b == nullptr || b->pads[(size_t) pad] == nullptr) return {};
+    return writeAudioFrom (*b->pads[(size_t) pad], "Dr Paffetti " + b->names[(size_t) pad] + " " + juce::String (juce::roundToInt (b->pads[(size_t) pad]->bpm)) + "bpm");
+}
+
+juce::File DrPaffettiProcessor::writePadMidi (int pad)
+{
+    auto b = getPads();
+    if (b == nullptr || b->pads[(size_t) pad] == nullptr) return {};
+    return writeMidiFrom (*b->pads[(size_t) pad], "Dr Paffetti " + b->names[(size_t) pad] + " " + juce::String (juce::roundToInt (b->pads[(size_t) pad]->bpm)) + "bpm");
+}
+
+// ============================================================================================
+void DrPaffettiProcessor::startPlayer (int pad, int offset)
+{
+    // libero, altrimenti il più avanti
+    Player* best = nullptr;
+    for (auto& p : players) if (p.pad < 0) { best = &p; break; }
+    if (best == nullptr) { best = &players[0]; for (auto& p : players) if (p.pos > best->pos) best = &p; }
+    best->pad = pad; best->pos = -offset;
+}
+
+void DrPaffettiProcessor::setPad (int pad, PadSource src)
+{
+    if (pad < 0 || pad > NUM_PADS) return;
+    { const juce::ScopedLock sl (padLock); padSrc[(size_t) pad] = src; }
+    padsDirty.store (true);
+}
+
+void DrPaffettiProcessor::auditionSource (PadSource src)
+{
+    { const juce::ScopedLock sl (padLock); padSrc[AUDITION_PAD] = src; }
+    ++auditionCounter;
+    padsDirty.store (true);
+}
+
+void DrPaffettiProcessor::renderPads()
+{
+    auto bank = std::make_shared<PadBank>();
+    bank->auditionSerial = auditionCounter.load();
+    std::array<PadSource, NUM_PADS + 1> src;
+    { const juce::ScopedLock sl (padLock); src = padSrc; }
+    auto s = currentRenderSettings();
+    s.sound.kit = resolveKit();
+    s.makePreview = false;
+    const float tight = pv ("tight");
+    const bool crash = pv ("padCrash") > 0.5f;
+    for (int p = 0; p <= NUM_PADS; ++p)
+    {
+        const auto& ps = src[(size_t) p];
+        if (ps.type == 1)
+        {
+            const int idx = played.indexOf (ps.ref);
+            if (idx < 0) continue;
+            const auto& pf = *played.get (idx);
+            auto rf = Renderer::render (PlayedFillLibrary::toFill (pf, tight, crash, crash), s, 1);
+            bank->pads[(size_t) p] = std::shared_ptr<RenderedFill> (rf.release());
+            bank->names[(size_t) p] = pf.displayName();
+        }
+        else if (ps.type == 2)
+        {
+            auto it = wavCache.find (ps.ref);
+            std::shared_ptr<AudioFill> af = it != wavCache.end() ? it->second : AudioFills::load (kitLib, ps.ref);
+            if (af == nullptr) continue;
+            wavCache[ps.ref] = af;
+            auto rf = std::make_shared<RenderedFill>();
+            rf->bpm = s.bpm; rf->sampleRate = s.sampleRate; rf->sound = s.sound;
+            AudioFills::render (*af, s.bpm, s.sampleRate, rf->audio, rf->fillSamples);
+            rf->fill.lengthTicks = juce::jmax (1, juce::roundToInt (af->beats * TPB));
+            // anche i tuoi fill passano dal colore, drive e compressore
+            MasterChain mc; mc.prepare (s.sampleRate, 512);
+            for (int x = 0; x < rf->audio.getNumSamples(); x += 512) mc.process (rf->audio, x, juce::jmin (512, rf->audio.getNumSamples() - x), s.master);
+            Renderer::softLimit (rf->audio);
+            rf->peak = rf->audio.getMagnitude (0, rf->audio.getNumSamples());
+            bank->pads[(size_t) p] = rf;
+            bank->names[(size_t) p] = af->name;
+        }
+    }
+    {
+        const juce::ScopedLock sl (graveLock);
+        padGraveyard.push_back (bank);
+    }
+    std::atomic_store (&padBank, bank);
 }
 
 // ============================================================================================
@@ -570,6 +764,19 @@ void DrPaffettiProcessor::getStateInformation (juce::MemoryBlock& dest)
         }
         state.removeChild (state.getChildWithName ("USERKIT"), nullptr);
         state.appendChild (uk, nullptr);
+    }
+    {
+        const juce::ScopedLock sl (padLock);
+        juce::ValueTree pads ("PADS");
+        for (int p = 0; p < NUM_PADS; ++p)
+        {
+            juce::ValueTree pv1 ("PAD");
+            pv1.setProperty ("type", padSrc[(size_t) p].type, nullptr);
+            pv1.setProperty ("ref", padSrc[(size_t) p].ref, nullptr);
+            pads.appendChild (pv1, nullptr);
+        }
+        state.removeChild (state.getChildWithName ("PADS"), nullptr);
+        state.appendChild (pads, nullptr);
     }
     if (auto xml = state.createXml()) copyXmlToBinary (*xml, dest);
 }
@@ -604,8 +811,15 @@ void DrPaffettiProcessor::setStateInformation (const void* data, int size)
                 }
         userKitDirty = true;
     }
+    if (auto pads = state.getChildWithName ("PADS"); pads.isValid())
+    {
+        const juce::ScopedLock sl (padLock);
+        for (int p = 0; p < NUM_PADS && p < pads.getNumChildren(); ++p)
+            padSrc[(size_t) p] = { (int) pads.getChild (p).getProperty ("type", 0), pads.getChild (p).getProperty ("ref").toString() };
+    }
     apvts.replaceState (state);
     markDirty();
+    padsDirty.store (true);
 }
 
 juce::AudioProcessorEditor* DrPaffettiProcessor::createEditor() { return new DrPaffettiEditor (*this); }

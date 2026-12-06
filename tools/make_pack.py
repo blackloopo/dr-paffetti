@@ -10,6 +10,9 @@ for k in man['kits']:
         for lay in layers:
             for f in lay:
                 if f not in names: names.append(f)
+# file in più dentro il pacchetto (libreria dei fill suonati)
+for extra in ('fills.json',):
+    if os.path.exists(os.path.join(src, extra)): names.append(extra)
 blobs = []; off = 0; files = {}
 for n in names:
     data = open(os.path.join(src, n), 'rb').read()

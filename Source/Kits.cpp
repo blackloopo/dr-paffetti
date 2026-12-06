@@ -133,6 +133,23 @@ SamplePtr KitLibrary::loadPacked (const juce::String& name)
     return nullptr;
 }
 
+juce::String KitLibrary::readText (const juce::String& name)
+{
+    if (packFile.existsAsFile())
+    {
+        auto it = offsets.find (name);
+        if (it == offsets.end()) return {};
+        juce::FileInputStream in (packFile);
+        if (! in.openedOk()) return {};
+        in.setPosition (dataStart + it->second.first);
+        juce::MemoryBlock mb;
+        in.readIntoMemoryBlock (mb, (ssize_t) it->second.second);
+        return mb.toString();
+    }
+    if (folder.isDirectory()) return folder.getChildFile (name).loadFileAsString();
+    return {};
+}
+
 SamplePtr KitLibrary::loadFile (const juce::File& f, double maxSeconds)
 {
     auto s = decode (f.createInputStream(), f.getFileNameWithoutExtension(), maxSeconds);

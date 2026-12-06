@@ -28,6 +28,9 @@ public:
     // costruisce un kit dai tuoi file: per ogni slot una lista di file (variazioni)
     KitPtr buildUserKit (const std::array<juce::StringArray, NUM_SLOTS>& files, const std::array<float, NUM_SLOTS>& semis);
 
+    // legge un file di testo dal pacchetto (es. fills.json)
+    juce::String readText (const juce::String& name);
+
     // carica un singolo file audio (mono o stereo), con taglio del silenzio iniziale
     SamplePtr loadFile (const juce::File& f, double maxSeconds = 6.0);
 

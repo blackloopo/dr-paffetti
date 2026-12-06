@@ -1,8 +1,30 @@
-DR. PAFFETTI  v0.2.0  –  Fill Machine
+DR. PAFFETTI  v0.3.0  –  Fill Machine
 Powered by Black Loops
 
-Generatore di fill di batteria per house, tech house e techno, con batterie vere:
-kit acustici registrati, drum machine originali campionate, e i tuoi one-shot.
+Fill di batteria per house, tech house e techno: 290 fill suonati da batteristi veri,
+i tuoi fill WAV, kit acustici registrati e drum machine originali campionate.
+
+PAGINA "FILL PRONTI" (quella principale)
+- A sinistra la libreria: filtri per stile (FUNK, AFRO, LATIN, SOUL, NOLA, HIP HOP, GOSPEL,
+  MY FILLS = i tuoi) e per lunghezza. Clic su un fill = lo ascolti.
+  Doppio clic, oppure > PAD = lo metti sul pad scelto (poi si passa al pad dopo).
+- Al centro 12 PAD. Si suonano con le note da C-1 a B-1 (pad 1 = C-1, pad 12 = B-1),
+  oppure con un clic. Clic destro = svuota il pad.
+  Trascina un pad nella traccia di Ableton = arriva come WAV. Sotto: DRAG AUDIO, DRAG MIDI
+  (il MIDI c'è per i fill suonati) e CLEAR PAD.
+- SUONO: KIT, COLORE (CLEAN, TAPE, SP-12, VINYL), TIGHT, DRIVE, COMP, ROOM, VOLUME, PIATTI.
+  TIGHT avvicina i colpi del batterista alla griglia: 0% = come l'ha suonato, 100% = tutto in griglia.
+  Tiene lo swing del batterista e riconosce i fill in terzine.
+  CRASH + CASSA SULL'UNO = alla fine del fill.
+- AUTO OGNI ... BATTUTE: un fill da solo alla fine di ogni giro (4, 8, 16, 32 battute),
+  preso dai pad IN FILA oppure A CASO, a tempo col progetto.
+- I TUOI FILL WAV: ADD FOLDER sotto la libreria. Riconosco i file che hanno fill, roll,
+  transition, pickup, build nel nome o nella cartella. Il tempo lo leggo dal nome
+  (es. "Tom Fill 124bpm") o lo ricavo dalla durata, e li porto al tempo del progetto
+  a fette: ogni colpo resta intatto, si spostano solo le posizioni.
+
+PAGINA "GENERATORE"
+È il generatore di fill di prima (tipi di fill, kit, MY SAMPLES con i tuoi one-shot).
 
 INSTALLAZIONE (senza installer)
 1. Copia "Dr Paffetti.vst3" nella cartella:
@@ -29,7 +51,8 @@ Acustici, registrati con più livelli di dinamica e variazioni per colpo
 - RED ZEP      Ludwig con piatti Zildjian, più grosso e anni 70
 Drum machine originali campionate (non imitazioni):
 - TR-808, LINNDRUM, CR-78, DRUMTRAKS, CR-8000, RZ-1, TR-505
-COLOR: CLEAN, TAPE (nastro: più caldo e rotondo), SP-12 (12 bit, come un campionatore anni 80/90).
+COLORE: CLEAN, TAPE (nastro: più caldo e rotondo), SP-12 (12 bit, come un campionatore anni 80/90),
+VINYL (come campionato da un disco: banda più stretta, fruscio e qualche crepitio).
 
 I TUOI CAMPIONI (pulsante MY SAMPLES)
 1. ADD FOLDER: scegli una cartella con i tuoi one-shot (anche con tante sottocartelle).
@@ -52,7 +75,7 @@ COME SI USA
   HAT BURST, RIDE SWELL, HOUSE GHOST, STUTTER, REVERSE, DROP, MIX.
 - NEW FILL: un fill nuovo. Con LOCK acceso il ritmo resta e cambiano suoni e variazioni.
 - RANDOM: tipo, forma e quantità a caso.
-- PLAY (a trasporto fermo): groove con il fill alla fine, in loop. GROOVE = volume del groove.
+- PLAY (a trasporto fermo): il fill da solo, in loop.
 - LENGTH: mezza battuta, 1 battuta, 2 battute.
 - SHAPE: DENSITY, VARIATION, BUILD (crescendo), SWING, HUMANIZE, FX (stutter o reverse sull'ultimo quarto).
 - FILL MIX: SNARE, TOMS, PERC, CYMBAL, KICK. A metà = come previsto dal tipo, sotto = si dirada,
@@ -61,7 +84,7 @@ COME SI USA
   REV CRASH = crash al contrario che finisce esattamente sull'uno.
 - KEY: accorda tom, conga e bongo sulla tonalità del pezzo (MIN o MAJ).
 - SOUND: per ogni gruppo TUNE, DECAY (accorcia il suono), PUNCH (attacco più morbido o più duro), LEVEL.
-- MASTER: DRIVE, ROOM, SWEEP (passa-alto che sale durante il fill), GROOVE, VOLUME.
+- MASTER: DRIVE, COMP, ROOM, SWEEP (passa-alto che sale durante il fill), VOLUME.
 
 TRE MODI PER FARLO SUONARE NEL PEZZO
 1. AUTO: 4, 8, 16 o 32 BAR. Il fill suona da solo alla fine di ogni giro, a tempo.

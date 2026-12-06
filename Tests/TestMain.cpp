@@ -273,12 +273,87 @@ int main (int argc, char** argv)
         if (! same) bad = true;
     }
 
+    // ---------- 6b. fill pronti e pad ----------
+    {
+        std::cout << "Fill suonati nella libreria: " << proc->played.size() << "\n";
+        if (proc->played.size() < 200 || proc->played.size() % 100 == 17 || proc->played.size() == 17) bad = true;
+        setP (*proc, "kit", 0);
+        proc->renderPads();
+        auto bank = proc->getPads();
+        int filled = 0; for (int p = 0; p < NUM_PADS; ++p) if (bank->pads[(size_t) p] != nullptr) ++filled;
+        std::cout << "Pad pieni: " << filled << "/" << NUM_PADS << "  pad 1: " << bank->names[0] << "\n";
+        if (filled != NUM_PADS) bad = true;
+        // nota del pad 3 (D-1 = 14) e AUTO dai pad ogni 4 battute
+        setP (*proc, "auto", 0); setP (*proc, "padAuto", 1); setP (*proc, "padOrder", 0);
+        const int block = 256; const double spb = 60.0 / ph.bpm * sr;
+        const int total = (int) (spb * 4 * 10);
+        juce::AudioBuffer<float> out (2, total); out.clear(); juce::AudioBuffer<float> buf (2, block); juce::MidiBuffer midi;
+        for (int pos = 0; pos + block <= total; pos += block)
+        {
+            ph.ppq = pos / spb; midi.clear();
+            if ((int) (4 * spb) >= pos && (int) (4 * spb) < pos + block) midi.addEvent (juce::MidiMessage::noteOn (1, 14, (juce::uint8) 100), (int) (4 * spb) - pos);
+            proc->processBlock (buf, midi);
+            for (int ch = 0; ch < 2; ++ch) out.copyFrom (ch, pos, buf, ch, 0, block);
+        }
+        writeWav (outDir.getChildFile ("plugin_pad.wav"), out, sr);
+        auto energy = [&] (double b0, double b1) { return out.getRMSLevel (0, (int) (b0 * spb), (int) ((b1 - b0) * spb)); };
+        std::cout << "  battuta 1 " << energy (0.1, 3.9) << " | 2 (nota pad 3) " << energy (4.05, 7.9) << " | 3 " << energy (9, 11.9)
+                  << " | 4 (AUTO pad) " << energy (12.05, 15.9) << " | 8 (AUTO pad) " << energy (28.05, 31.9) << "\n";
+        if (energy (4.05, 7.9) < 0.01f || energy (12.05, 15.9) < 0.01f || energy (28.05, 31.9) < 0.01f || energy (9, 11.9) > energy (4.05, 7.9) * 0.8f) { std::cout << "  PROBLEMA pad\n"; bad = true; }
+        setP (*proc, "padAuto", 0);
+        // export di un pad
+        auto pw = proc->writePadAudio (0), pm = proc->writePadMidi (0);
+        std::cout << "  export pad: WAV " << pw.getSize() << " byte, MIDI " << pm.getSize() << " byte\n";
+        if (pw.getSize() < 1000 || pm.getSize() < 50) bad = true;
+
+        // un tuo fill WAV: si stampa il pad 1 a 124 BPM come se fosse un file tuo, poi lo si mette a 120
+        auto fdir = juce::File ("/tmp/drp_fills"); fdir.deleteRecursively();
+        {
+            RenderSettings s; s.bpm = 124; s.sampleRate = sr; s.makePreview = false; s.sound.kit = lib.loadFactory (1);
+            auto pf = proc->played.get (proc->played.indexOf (proc->getPad (0).ref));
+            auto rf = Renderer::render (PlayedFillLibrary::toFill (*pf, 0.9f, false, false), s, 1);
+            juce::AudioBuffer<float> b (2, rf->fillSamples); for (int ch = 0; ch < 2; ++ch) b.copyFrom (ch, 0, rf->audio, ch, 0, rf->fillSamples);
+            writeWav (fdir.getChildFile ("Drum Fills/Tom Fill 124bpm.wav"), b, sr);
+            writeWav (fdir.getChildFile ("Drum Fills/Snare Roll 03.wav"), b, sr);     // senza BPM nel nome: tempo dalla durata
+        }
+        SampleScanner sc (lib); sc.scanFolder (fdir);
+        auto af = sc.audioFills();
+        for (auto& a : af) std::cout << "  tuo fill: " << juce::File (a.path).getFileName() << " -> " << a.bpm << " BPM, " << a.beats << " battiti\n";
+        if (af.size() != 2) bad = true;
+        auto f = AudioFills::load (lib, af.empty() ? juce::String() : af[0].path);
+        if (f != nullptr)
+        {
+            juce::AudioBuffer<float> o; int fs = 0;
+            AudioFills::render (*f, 120.0, sr, o, fs);
+            std::cout << "  messo a 120 BPM: " << f->onsets.size() << " colpi trovati, lunghezza fill " << juce::String (fs / sr, 3) << " s (atteso " << juce::String (4 * 60.0 / 120.0, 3) << ")\n";
+            writeWav (outDir.getChildFile ("tuo_fill_a_120.wav"), o, sr);
+            if (std::abs (fs / sr - 2.0) > 0.01 || f->onsets.size() < 4) bad = true;
+        }
+        // pad con un tuo fill + stato salvato
+        proc->setPad (5, { 2, af.empty() ? juce::String() : af[0].path });
+        proc->renderPads();
+        juce::MemoryBlock mb; proc->getStateInformation (mb);
+        auto p3 = std::make_unique<DrPaffettiProcessor>();
+        p3->setStateInformation (mb.getData(), (int) mb.getSize());
+        const bool same = p3->getPad (5).type == 2 && p3->getPad (0).ref == proc->getPad (0).ref;
+        std::cout << "Pad salvati nel progetto: " << (same ? "SI" : "NO") << "\n";
+        if (! same) bad = true;
+    }
+
     // ---------- 7. interfaccia ----------
     {
         setP (*proc, "kit", 0);
         proc->renderNow();
         std::unique_ptr<juce::AudioProcessorEditor> ed (proc->createEditor());
         ed->setSize (MainPanel::W, MainPanel::H);
+        pump();
+        proc->selectedPad.store (5);
+        pump();
+        snapshot (*ed, outDir.getChildFile ("gui_fill.png"));
+        proc->selectedPad.store (0); proc->playPad (0);
+        if (auto* dp = dynamic_cast<DrPaffettiEditor*> (ed.get()))
+            for (auto* c : dp->getRoot().getChildren())
+                if (auto* b = dynamic_cast<PixelButton*> (c); b != nullptr && b->getButtonText() == "GENERATORE") b->triggerClick();
         pump();
         snapshot (*ed, outDir.getChildFile ("gui_studio.png"));
         setP (*proc, "type", FT_TRIBAL); setP (*proc, "kit", 3); setP (*proc, "color", 2);

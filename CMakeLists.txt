@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(DrPaffetti VERSION 0.2.0)
+project(DrPaffetti VERSION 0.3.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,7 +22,9 @@ set(DRP_SOURCES
     Source/PluginEditor.cpp
     Source/FillGenerator.cpp
     Source/Kits.cpp
-    Source/SampleScanner.cpp)
+    Source/SampleScanner.cpp
+    Source/PlayedFills.cpp
+    Source/AudioFills.cpp)
 
 set(DRP_DEFS
     JUCE_WEB_BROWSER=0
@@ -75,6 +77,13 @@ if(DRP_BUILD_TESTS)
     target_sources(DRPTest PRIVATE ${DRP_SOURCES} Tests/TestMain.cpp)
     target_compile_definitions(DRPTest PRIVATE ${DRP_DEFS} JUCE_ALSA=0 JUCE_JACK=0 JUCE_MODAL_LOOPS_PERMITTED=1
         JucePlugin_Name="Dr Paffetti" JucePlugin_IsSynth=1 JucePlugin_WantsMidiInput=1
-        JucePlugin_ProducesMidiOutput=0 JucePlugin_IsMidiEffect=0 JucePlugin_VersionString="0.2.0")
+        JucePlugin_ProducesMidiOutput=0 JucePlugin_IsMidiEffect=0 JucePlugin_VersionString="0.3.0")
     target_link_libraries(DRPTest PRIVATE ${DRP_LIBS})
+endif()
+
+if(DRP_BUILD_TESTS)
+    juce_add_console_app(DRPDemo PRODUCT_NAME "DRPDemo")
+    target_sources(DRPDemo PRIVATE Tests/DemoFills.cpp Source/Kits.cpp Source/FillGenerator.cpp Source/PlayedFills.cpp)
+    target_compile_definitions(DRPDemo PRIVATE ${DRP_DEFS} JUCE_ALSA=0 JUCE_JACK=0 JucePlugin_VersionString="demo")
+    target_link_libraries(DRPDemo PRIVATE juce::juce_audio_formats juce::juce_audio_basics juce::juce_dsp juce::juce_recommended_config_flags)
 endif()
