@@ -296,13 +296,14 @@ public:
         vlpL.set (0, sr, 10500, 0.6); vlpR.set (0, sr, 10500, 0.6);
         vlp2L.set (0, sr, 10500, 0.6); vlp2R.set (0, sr, 10500, 0.6);
         att = (float) std::exp (-1.0 / (0.004 * sr)); rel = (float) std::exp (-1.0 / (0.13 * sr));
+        noiseRel = (float) std::exp (-1.0 / (0.35 * sr));
         reset();
     }
     void reset()
     {
         reverb.reset();
         for (auto* b : { &lpL, &lpR, &tlpL, &tlpR, &tlsL, &tlsR, &vhpL, &vhpR, &vlpL, &vlpR, &vlp2L, &vlp2R }) b->reset();
-        holdL = holdR = 0; holdCount = 0; envDb = 0; crackle.seed (777);
+        holdL = holdR = 0; holdCount = 0; envDb = 0; noiseEnv = 0; crackle.seed (777);
     }
 
     void process (juce::AudioBuffer<float>& buf, int start, int n, const MasterSettings& m)
@@ -337,9 +338,13 @@ public:
                 l = vlp2L.process (vlpL.process (vhpL.process (l))); r = vlp2R.process (vlpR.process (vhpR.process (r)));
                 const float mid = 0.5f * (l + r), side = 0.5f * (l - r) * 0.6f;
                 l = mid + side; r = mid - side;
+                // fruscio e crepitio solo sotto i colpi (non fissi in sottofondo)
+                const float in = std::abs (l) + std::abs (r);
+                noiseEnv = in > noiseEnv ? in : noiseEnv * noiseRel;
+                const float gate = juce::jmin (1.0f, noiseEnv * 12.0f);
                 float noise = crackle.bipolar() * 0.0012f;
                 if (crackle.next() % 6000 == 0) noise += crackle.bipolar() * 0.05f;
-                l += noise; r += noise;
+                l += noise * gate; r += noise * gate;
             }
             if (pre > 1.01f)
             {
@@ -376,6 +381,7 @@ private:
     Biquad lpL, lpR, tlpL, tlpR, tlsL, tlsR, vhpL, vhpR, vlpL, vlpR, vlp2L, vlp2R;
     float holdL = 0, holdR = 0; int holdCount = 0;
     float envDb = 0, att = 0.99f, rel = 0.999f;
+    float noiseEnv = 0, noiseRel = 0.9999f;
     Rng crackle;
 };
 

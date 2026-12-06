@@ -162,6 +162,7 @@ private:
     std::atomic<float> padProgress { 0.0f };
     uint32_t lastAuditionPlayed = 0;
     double padAutoStartedK = -1.0e9;
+    double requestedBpm = -1.0;
     void startPlayer (int pad, int offset);
 
     JUCE_DECLARE_WEAK_REFERENCEABLE (DrPaffettiProcessor)

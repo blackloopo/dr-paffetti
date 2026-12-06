@@ -1038,7 +1038,19 @@ void FillList::paintListBoxItem (int row, juce::Graphics& g, int w, int h, bool 
 
 void FillList::listBoxItemClicked (int row, const juce::MouseEvent&)
 {
+    // clic sulla riga già scelta: si riascolta (se il clic ha appena cambiato riga, l'ascolto è già partito)
+    if (justSelected) { justSelected = false; return; }
     if (row < 0 || row >= items.size()) return;
+    proc.auditionSource ({ items[row].type, items[row].ref });
+}
+
+void FillList::selectedRowsChanged (int row)
+{
+    // nuova riga (col mouse o con le frecce): si ascolta subito
+    if (row < 0 || row >= items.size()) return;
+    lastAuditioned = row;
+    justSelected = juce::ModifierKeys::currentModifiers.isAnyMouseButtonDown() || juce::Desktop::getInstance().getMainMouseSource().isDragging()
+                   || juce::Desktop::getInstance().getMainMouseSource().getCurrentModifiers().isAnyMouseButtonDown();
     proc.auditionSource ({ items[row].type, items[row].ref });
 }
 

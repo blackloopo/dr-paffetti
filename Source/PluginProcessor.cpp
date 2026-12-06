@@ -20,21 +20,9 @@ public:
     {
         while (! threadShouldExit())
         {
-            if (proc.dirty.load())
-            {
-                // aspetta che le manopole si fermino un attimo
-                proc.dirty.store (false);
-                wait (35);
-                if (proc.dirty.load()) continue;
-                proc.renderNow();
-            }
-            if (proc.padsDirty.load())
-            {
-                proc.padsDirty.store (false);
-                wait (20);
-                if (proc.padsDirty.load()) continue;
-                proc.renderPads();
-            }
+            // aspetta un attimo che le manopole si fermino, ma poi lavora comunque (mai bloccato)
+            if (proc.dirty.exchange (false)) { wait (30); proc.dirty.store (false); proc.renderNow(); }
+            if (proc.padsDirty.exchange (false)) { wait (15); proc.padsDirty.store (false); proc.renderPads(); }
             {
                 // libera i fill vecchi che nessuno usa più
                 const juce::ScopedLock sl (proc.graveLock);
@@ -43,7 +31,7 @@ public:
                 proc.padGraveyard.erase (std::remove_if (proc.padGraveyard.begin(), proc.padGraveyard.end(),
                                                          [] (auto& p) { return p.use_count() <= 1; }), proc.padGraveyard.end());
             }
-            wait (25);
+            wait (20);
         }
     }
 private:
@@ -401,7 +389,13 @@ void DrPaffettiProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
         }
     bpm = juce::jlimit (40.0, 300.0, bpm);
     if (std::abs (bpm - hostBpm.load()) > 0.005) hostBpm.store (bpm);
-    if (rf != nullptr && std::abs (rf->bpm - bpm) > 0.01) { markDirty(); }
+    // cambio di tempo: si chiede una nuova stampa una volta sola (non a ogni blocco)
+    if (std::abs (bpm - requestedBpm) > 0.01)
+    {
+        requestedBpm = bpm;
+        if (rf != nullptr && std::abs (rf->bpm - bpm) > 0.01) markDirty();
+        padsDirty.store (true);
+    }
     {
         auto latestPads = std::atomic_load (&padBank);
         if (latestPads != nullptr && latestPads != audioPads)
@@ -411,7 +405,6 @@ void DrPaffettiProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
             if (audioPads->auditionSerial != lastAuditionPlayed && audioPads->pads[AUDITION_PAD] != nullptr)
             { lastAuditionPlayed = audioPads->auditionSerial; startPlayer (AUDITION_PAD, 0); }
         }
-        if (audioPads != nullptr && audioPads->pads[0] != nullptr && std::abs (audioPads->pads[0]->bpm - bpm) > 0.01) padsDirty.store (true);
     }
     hostPlaying.store (playing);
     const double spb = 60.0 / bpm * sr;

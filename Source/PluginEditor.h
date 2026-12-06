@@ -219,13 +219,15 @@ private:
     void paintListBoxItem (int row, juce::Graphics&, int w, int h, bool selected) override;
     void listBoxItemClicked (int row, const juce::MouseEvent&) override;
     void listBoxItemDoubleClicked (int row, const juce::MouseEvent&) override;
+    void selectedRowsChanged (int lastRowSelected) override;
     void timerCallback() override;
     juce::Rectangle<int> styleCell (int i) const;
     juce::Rectangle<int> lenCell (int i) const;
     DrPaffettiProcessor& proc;
     juce::ListBox list;
     juce::Array<FillItem> items;
-    int style = 0, len = 0, lastUserCount = -1;
+    int style = 0, len = 0, lastUserCount = -1, lastAuditioned = -1;
+    bool justSelected = false;
     PixelButton toPadB { "> PAD", pal::yellow, 8.0f }, addB { "ADD FOLDER", pal::green, 7.0f };
     std::unique_ptr<juce::FileChooser> chooser;
 };
