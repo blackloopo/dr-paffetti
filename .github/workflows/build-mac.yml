@@ -85,7 +85,7 @@ jobs:
           set -e
           exec > >(tee log-installer.txt) 2>&1
           ART=build/DrPaffetti_artefacts/Release
-          VER=$(grep -m1 -oE 'VERSION [0-9.]+' CMakeLists.txt | cut -d' ' -f2)
+          VER=$(grep -m1 -oE 'project\(DrPaffetti VERSION [0-9.]+' CMakeLists.txt | grep -oE '[0-9.]+$')
           rm -rf pkgroot && mkdir -p "pkgroot/vst3/Library/Audio/Plug-Ins/VST3" "pkgroot/au/Library/Audio/Plug-Ins/Components"
           cp -R "$ART/VST3/Dr Paffetti.vst3" "pkgroot/vst3/Library/Audio/Plug-Ins/VST3/"
           cp -R "$ART/AU/Dr Paffetti.component" "pkgroot/au/Library/Audio/Plug-Ins/Components/"
@@ -142,7 +142,7 @@ jobs:
           cp log-*.txt out/ 2>/dev/null
           [ -f Dr_Paffetti_mac.zip ] || echo "zip non creato" > out/ERRORE.txt
           # i file del plugin superano i 100 MB (limite dei rami git): vanno in una Release
-          VER=$(grep -m1 -oE 'VERSION [0-9.]+' CMakeLists.txt | cut -d' ' -f2)
+          VER=$(grep -m1 -oE 'project\(DrPaffetti VERSION [0-9.]+' CMakeLists.txt | grep -oE '[0-9.]+$')
           TAG="v$VER-${GITHUB_SHA::7}"
           if [ -f Dr_Paffetti_mac.zip ]; then
             gh release create "$TAG" Dr_Paffetti_mac.zip Dr_Paffetti_Installer.zip --repo "${{ github.repository }}" \
